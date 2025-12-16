@@ -1,0 +1,299 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}Crear Nuevo Pedido - Paso 1 - Biofresco Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    .wizard-progress {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 2rem;
+        position: relative;
+    }
+
+    .wizard-step {
+        flex: 1;
+        text-align: center;
+        position: relative;
+        padding: 1rem;
+    }
+
+    .wizard-step-circle {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background-color: #e0e0e0;
+        color: #999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 0.5rem;
+        font-size: 1.5rem;
+        font-weight: bold;
+        transition: all 0.3s;
+    }
+
+    .wizard-step.active .wizard-step-circle {
+        background: linear-gradient(135deg, var(--bio-green) 0%, var(--bio-light-green) 100%);
+        color: white;
+        box-shadow: 0 4px 8px rgba(45, 80, 22, 0.3);
+    }
+
+    .wizard-step.completed .wizard-step-circle {
+        background-color: var(--bio-light-green);
+        color: white;
+    }
+
+    .wizard-step-title {
+        font-size: 0.9rem;
+        color: #999;
+        font-weight: 600;
+    }
+
+    .wizard-step.active .wizard-step-title {
+        color: var(--bio-green);
+    }
+
+    .wizard-step::before {
+        content: '';
+        position: absolute;
+        top: 25px;
+        left: 0;
+        right: 50%;
+        height: 3px;
+        background-color: #e0e0e0;
+        z-index: -1;
+    }
+
+    .wizard-step:first-child::before {
+        display: none;
+    }
+
+    .wizard-step.completed::before {
+        background-color: var(--bio-light-green);
+    }
+
+    .cliente-card {
+        cursor: pointer;
+        transition: all 0.3s;
+        border: 2px solid transparent;
+    }
+
+    .cliente-card:hover {
+        border-color: var(--bio-light-green);
+        transform: translateY(-3px);
+        box-shadow: 0 6px 12px rgba(45, 80, 22, 0.15);
+    }
+
+    .cliente-card.selected {
+        border-color: var(--bio-green);
+        background-color: #e8f5e9;
+    }
+
+    .cliente-card input[type="radio"] {
+        transform: scale(1.3);
+        cursor: pointer;
+    }
+
+    .search-box {
+        position: relative;
+    }
+
+    .search-box i {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #999;
+    }
+
+    .search-box input {
+        padding-left: 2.5rem;
+    }
+
+    .cliente-info {
+        flex: 1;
+    }
+
+    .btn-xl {
+        padding: 1rem 3rem;
+        font-size: 1.1rem;
+        border-radius: 12px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-cart-plus"></i> Crear Nuevo Pedido - Paso 1: Seleccionar Cliente</h1>
+</div>
+
+<!-- Wizard Progress -->
+<div class="card card-admin mb-4">
+    <div class="card-body">
+        <div class="wizard-progress">
+            <div class="wizard-step active">
+                <div class="wizard-step-circle">
+                    <i class="bi bi-person"></i>
+                </div>
+                <div class="wizard-step-title">Seleccionar Cliente</div>
+            </div>
+            <div class="wizard-step">
+                <div class="wizard-step-circle">
+                    <i class="bi bi-cart"></i>
+                </div>
+                <div class="wizard-step-title">Agregar Productos</div>
+            </div>
+            <div class="wizard-step">
+                <div class="wizard-step-circle">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <div class="wizard-step-title">Confirmar</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Buscador -->
+<div class="card card-admin mb-4">
+    <div class="card-body">
+        <div class="search-box">
+            <i class="bi bi-search"></i>
+            <input type="text" id="searchCliente" class="form-control form-control-lg" placeholder="Buscar cliente por nombre, empresa, teléfono...">
+        </div>
+    </div>
+</div>
+
+<!-- Formulario de Selección -->
+<form method="post" id="formCliente">
+    {% csrf_token %}
+
+    <!-- Lista de Clientes -->
+    <div class="row" id="clientesList">
+        {% for cliente in clientes %}
+        <div class="col-md-6 mb-3 cliente-item"
+             data-search="{{ cliente.nombre_empresa|lower }} {{ cliente.contacto_nombre|lower }} {{ cliente.telefono }} {{ cliente.email|lower }}">
+            <div class="card cliente-card" onclick="selectCliente({{ cliente.id }})">
+                <div class="card-body">
+                    <div class="d-flex align-items-start">
+                        <div class="form-check me-3">
+                            <input class="form-check-input" type="radio" name="cliente_id"
+                                   id="cliente{{ cliente.id }}" value="{{ cliente.id }}" required>
+                        </div>
+                        <div class="cliente-info">
+                            <h5 class="mb-1">
+                                <i class="bi bi-building text-success"></i> {{ cliente.nombre_empresa }}
+                            </h5>
+                            <p class="mb-2 text-muted">
+                                <i class="bi bi-person"></i> {{ cliente.contacto_nombre }}
+                            </p>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <small class="text-muted">
+                                        <i class="bi bi-telephone"></i> {{ cliente.telefono }}
+                                    </small>
+                                </div>
+                                <div class="col-md-6">
+                                    <small class="text-muted">
+                                        <i class="bi bi-envelope"></i> {{ cliente.email }}
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <small class="text-muted">
+                                    <i class="bi bi-geo-alt"></i> {{ cliente.direccion }}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="card card-admin">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-people text-muted" style="font-size: 4rem;"></i>
+                    <h4 class="text-muted mt-3">No hay clientes registrados</h4>
+                    <p class="text-muted">Primero debes registrar clientes para poder crear pedidos.</p>
+                    <a href="{% url 'admin_cliente_lista' %}" class="btn btn-bio mt-3">
+                        <i class="bi bi-person-plus"></i> Ir a Clientes
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div id="noResults" class="card card-admin" style="display: none;">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-search text-muted" style="font-size: 4rem;"></i>
+            <h4 class="text-muted mt-3">No se encontraron clientes</h4>
+            <p class="text-muted">Intenta con otros términos de búsqueda.</p>
+        </div>
+    </div>
+
+    <!-- Botones de Navegación -->
+    {% if clientes %}
+    <div class="card card-admin mt-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between">
+                <a href="{% url 'admin_pedido_lista' %}" class="btn btn-outline-secondary btn-xl">
+                    <i class="bi bi-x-circle"></i> Cancelar
+                </a>
+                <button type="submit" class="btn btn-bio btn-xl">
+                    Continuar <i class="bi bi-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Función para seleccionar cliente
+    function selectCliente(clienteId) {
+        // Remover selección previa
+        document.querySelectorAll('.cliente-card').forEach(card => {
+            card.classList.remove('selected');
+        });
+
+        // Seleccionar el nuevo
+        const radio = document.getElementById('cliente' + clienteId);
+        radio.checked = true;
+        radio.closest('.cliente-card').classList.add('selected');
+    }
+
+    // Búsqueda en tiempo real
+    document.getElementById('searchCliente').addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        const items = document.querySelectorAll('.cliente-item');
+        let visibleCount = 0;
+
+        items.forEach(item => {
+            const searchData = item.getAttribute('data-search');
+            if (searchData.includes(searchTerm)) {
+                item.style.display = '';
+                visibleCount++;
+            } else {
+                item.style.display = 'none';
+            }
+        });
+
+        // Mostrar mensaje si no hay resultados
+        document.getElementById('noResults').style.display = visibleCount === 0 ? 'block' : 'none';
+    });
+
+    // Mantener selección visual al hacer click en el card
+    document.querySelectorAll('.cliente-card').forEach(card => {
+        card.addEventListener('click', function() {
+            const radio = this.querySelector('input[type="radio"]');
+            if (radio) {
+                selectCliente(radio.value);
+            }
+        });
+    });
+</script>
+{% endblock %}

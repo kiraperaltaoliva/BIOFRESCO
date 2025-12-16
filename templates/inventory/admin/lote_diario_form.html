@@ -1,0 +1,136 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}{{ accion }} Lote Diario - Biofresco Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <h1>
+            <i class="bi bi-lightning-fill text-warning"></i> {{ accion }} Lote Diario
+        </h1>
+        <a href="{% url 'admin_lote_diario_lista' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Volver
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card card-admin">
+            <div class="card-header bg-warning bg-opacity-25">
+                <h5 class="mb-0"><i class="bi bi-box-seam"></i> Datos del Lote Flash</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="alert alert-warning">
+                        <i class="bi bi-info-circle"></i>
+                        <strong>Productos Flash:</strong> Solo se muestran productos marcados como "No Inventariable".
+                        Estos productos no usan stock tradicional, sino lotes diarios.
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_producto" class="form-label fw-bold">
+                            <i class="bi bi-lightning-fill text-warning"></i> Producto Flash *
+                        </label>
+                        {{ form.producto }}
+                        {% if form.producto.errors %}
+                        <div class="text-danger small">{{ form.producto.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="id_fecha" class="form-label fw-bold">
+                                    <i class="bi bi-calendar"></i> Fecha del Lote *
+                                </label>
+                                {{ form.fecha }}
+                                {% if form.fecha.errors %}
+                                <div class="text-danger small">{{ form.fecha.errors }}</div>
+                                {% endif %}
+                                <small class="text-muted">Normalmente es la fecha de hoy</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="id_cantidad_adquirida" class="form-label fw-bold">
+                                    <i class="bi bi-box-arrow-in-down"></i> Cantidad Adquirida *
+                                </label>
+                                {{ form.cantidad_adquirida }}
+                                {% if form.cantidad_adquirida.errors %}
+                                <div class="text-danger small">{{ form.cantidad_adquirida.errors }}</div>
+                                {% endif %}
+                                <small class="text-muted">Cantidad que llego del proveedor</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_costo_adquisicion" class="form-label fw-bold">
+                            <i class="bi bi-currency-dollar"></i> Costo de Adquisicion
+                        </label>
+                        {{ form.costo_adquisicion }}
+                        {% if form.costo_adquisicion.errors %}
+                        <div class="text-danger small">{{ form.costo_adquisicion.errors }}</div>
+                        {% endif %}
+                        <small class="text-muted">Costo total pagado por este lote (opcional, para estadisticas)</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_observaciones" class="form-label fw-bold">
+                            <i class="bi bi-chat-left-text"></i> Observaciones
+                        </label>
+                        {{ form.observaciones }}
+                        {% if form.observaciones.errors %}
+                        <div class="text-danger small">{{ form.observaciones.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-warning btn-lg">
+                            <i class="bi bi-check-circle"></i> {{ accion }} Lote
+                        </button>
+                        <a href="{% url 'admin_lote_diario_lista' %}" class="btn btn-outline-secondary btn-lg">
+                            Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card card-admin">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-question-circle"></i> Ayuda</h5>
+            </div>
+            <div class="card-body">
+                <h6 class="text-warning"><i class="bi bi-lightning-fill"></i> Productos Flash</h6>
+                <p class="small text-muted">
+                    Son productos muy perecederos (como albahaca, cilantro, flores) que deben venderse
+                    el mismo dia que llegan. No usan stock tradicional.
+                </p>
+
+                <h6 class="text-success mt-3"><i class="bi bi-arrow-repeat"></i> Flujo de Trabajo</h6>
+                <ol class="small text-muted">
+                    <li>Registrar lote cuando llega el producto</li>
+                    <li>El producto aparece disponible en pedidos</li>
+                    <li>Las ventas descuentan del lote</li>
+                    <li>Al final del dia, cerrar el lote</li>
+                    <li>Lo no vendido se registra como merma</li>
+                </ol>
+
+                <h6 class="text-danger mt-3"><i class="bi bi-exclamation-triangle"></i> Importante</h6>
+                <p class="small text-muted mb-0">
+                    Solo puede existir un lote activo por producto por dia. Si el producto ya tiene
+                    un lote para hoy, no podra crear otro.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

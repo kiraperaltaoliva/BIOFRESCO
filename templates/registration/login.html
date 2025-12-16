@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Iniciar Sesión - Biofresco{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card shadow-lg border-0 rounded-4">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <i class="bi bi-basket2-fill text-success" style="font-size: 4rem;"></i>
+                    <h2 class="text-success mt-3">Iniciar Sesión</h2>
+                    <p class="text-muted">Bienvenido a Biofresco</p>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    {% if form.errors %}
+                    <div class="alert alert-danger">
+                        Usuario o contraseña incorrectos. Intenta nuevamente.
+                    </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label">
+                            <i class="bi bi-person"></i> Usuario
+                        </label>
+                        <input type="text" name="username" class="form-control form-control-lg" id="id_username" required autofocus>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_password" class="form-label">
+                            <i class="bi bi-lock"></i> Contraseña
+                        </label>
+                        <input type="password" name="password" class="form-control form-control-lg" id="id_password" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100 btn-lg mb-3">
+                        <i class="bi bi-box-arrow-in-right"></i> Ingresar
+                    </button>
+
+                    <input type="hidden" name="next" value="{{ next }}">
+                </form>
+
+                <div class="text-center mt-3">
+                    <p class="mb-2">¿No tienes cuenta? <a href="{% url 'registro' %}" class="text-success text-decoration-none fw-bold">Regístrate aquí</a></p>
+                    <a href="{% url 'tienda' %}" class="text-decoration-none">
+                        <i class="bi bi-arrow-left"></i> Volver a la tienda
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

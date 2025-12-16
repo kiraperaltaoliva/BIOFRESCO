@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Panel Administrativo - Biofresco{% endblock %}</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --bio-green: #2d5016;
+            --bio-light-green: #4a7c2c;
+            --bio-yellow: #ffd700;
+            --bio-orange: #ff8c00;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8f5e9 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar-admin {
+            background: linear-gradient(135deg, var(--bio-green) 0%, var(--bio-light-green) 100%);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .sidebar {
+            background: white;
+            min-height: calc(100vh - 56px);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+        }
+
+        .sidebar .nav-link {
+            color: #555;
+            padding: 1rem 1.5rem;
+            border-left: 4px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            color: var(--bio-green);
+            background-color: #e8f5e9;
+            border-left-color: var(--bio-green);
+        }
+
+        .sidebar .nav-link i {
+            font-size: 1.2rem;
+            margin-right: 0.75rem;
+        }
+
+        .card-admin {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card-admin:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+
+        .btn-bio {
+            background: linear-gradient(135deg, var(--bio-green) 0%, var(--bio-light-green) 100%);
+            border: none;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-bio:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(45, 80, 22, 0.3);
+            color: white;
+        }
+
+        .table-admin {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .badge-bio {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .content-wrapper {
+            padding: 2rem;
+        }
+
+        .page-header {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .page-header h1 {
+            color: var(--bio-green);
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            border-left: 5px solid var(--bio-green);
+        }
+
+        .stat-card h3 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0;
+            color: var(--bio-green);
+        }
+
+        .stat-card p {
+            color: #666;
+            margin: 0;
+            font-size: 0.9rem;
+        }
+
+        .stat-card i {
+            font-size: 3rem;
+            opacity: 0.2;
+            position: absolute;
+            right: 1rem;
+            top: 1rem;
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-admin">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="{% url 'admin_dashboard' %}">
+                <i class="bi bi-leaf"></i> Biofresco Admin
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'tienda' %}">
+                            <i class="bi bi-shop"></i> Ver Tienda
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle"></i> {{ user.username }}
+                            {% if user.profile %}
+                            <small class="badge bg-light text-dark ms-1">{{ user.profile.get_rol_display }}</small>
+                            {% endif %}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            {% if user.profile %}
+                            <li><span class="dropdown-item-text text-muted small">
+                                <i class="bi bi-shield-check"></i> {{ user.profile.get_rol_display }}
+                            </span></li>
+                            <li><hr class="dropdown-divider"></li>
+                            {% endif %}
+                            <li><a class="dropdown-item" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right"></i> Cerrar Sesión</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2 px-0 sidebar">
+                <nav class="nav flex-column py-3">
+                    <a class="nav-link {% if request.path == '/dashboard/' %}active{% endif %}" href="{% url 'admin_dashboard' %}">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+
+                    {% if user.profile.rol == 'ADMIN' or user.profile.rol == 'BODEGUERO' or user.is_superuser %}
+                    <hr class="my-2">
+                    <small class="text-muted px-3 fw-bold">INVENTARIO</small>
+
+                    <a class="nav-link {% if 'producto' in request.path %}active{% endif %}" href="{% url 'admin_producto_lista' %}">
+                        <i class="bi bi-box-seam"></i> Productos
+                    </a>
+                    <a class="nav-link {% if 'categoria' in request.path %}active{% endif %}" href="{% url 'admin_categoria_lista' %}">
+                        <i class="bi bi-tags"></i> Categorías
+                    </a>
+                    <a class="nav-link {% if 'proveedor' in request.path %}active{% endif %}" href="{% url 'admin_proveedor_lista' %}">
+                        <i class="bi bi-truck"></i> Proveedores
+                    </a>
+                    <a class="nav-link {% if 'movimiento' in request.path %}active{% endif %}" href="{% url 'admin_movimiento_lista' %}">
+                        <i class="bi bi-arrow-left-right"></i> Movimientos
+                    </a>
+                    <a class="nav-link {% if 'merma' in request.path %}active{% endif %}" href="{% url 'admin_merma_lista' %}">
+                        <i class="bi bi-trash"></i> Mermas
+                    </a>
+                    <a class="nav-link {% if 'lotes-diarios' in request.path %}active{% endif %}" href="{% url 'admin_lote_diario_lista' %}">
+                        <i class="bi bi-lightning-fill text-warning"></i> Lotes Flash
+                    </a>
+                    {% endif %}
+
+                    <hr class="my-2">
+                    <small class="text-muted px-3 fw-bold">VENTAS</small>
+
+                    <a class="nav-link {% if 'pedido' in request.path %}active{% endif %}" href="{% url 'admin_pedido_lista' %}">
+                        <i class="bi bi-cart"></i> Pedidos
+                    </a>
+                    {% if user.profile.rol == 'ADMIN' or user.profile.rol == 'VENDEDOR' or user.is_superuser %}
+                    <a class="nav-link {% if 'cliente' in request.path %}active{% endif %}" href="{% url 'admin_cliente_lista' %}">
+                        <i class="bi bi-people"></i> Clientes
+                    </a>
+                    {% endif %}
+
+                    {% if user.profile.rol == 'ADMIN' or user.is_superuser %}
+                    <hr class="my-2">
+                    <small class="text-muted px-3 fw-bold">SISTEMA</small>
+
+                    <a class="nav-link {% if 'usuario' in request.path %}active{% endif %}" href="{% url 'admin_usuario_lista' %}">
+                        <i class="bi bi-person-gear"></i> Usuarios
+                    </a>
+                    {% endif %}
+                </nav>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-10">
+                <div class="content-wrapper">
+                    {% if messages %}
+                        {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    {% block content %}{% endblock %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

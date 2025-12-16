@@ -1,0 +1,396 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}Crear Nuevo Pedido - Paso 2 - Biofresco Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    .wizard-progress {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 2rem;
+        position: relative;
+    }
+
+    .wizard-step {
+        flex: 1;
+        text-align: center;
+        position: relative;
+        padding: 1rem;
+    }
+
+    .wizard-step-circle {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background-color: #e0e0e0;
+        color: #999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 0.5rem;
+        font-size: 1.5rem;
+        font-weight: bold;
+        transition: all 0.3s;
+    }
+
+    .wizard-step.active .wizard-step-circle {
+        background: linear-gradient(135deg, var(--bio-green) 0%, var(--bio-light-green) 100%);
+        color: white;
+        box-shadow: 0 4px 8px rgba(45, 80, 22, 0.3);
+    }
+
+    .wizard-step.completed .wizard-step-circle {
+        background-color: var(--bio-light-green);
+        color: white;
+    }
+
+    .wizard-step-title {
+        font-size: 0.9rem;
+        color: #999;
+        font-weight: 600;
+    }
+
+    .wizard-step.active .wizard-step-title {
+        color: var(--bio-green);
+    }
+
+    .wizard-step.completed .wizard-step-title {
+        color: var(--bio-light-green);
+    }
+
+    .wizard-step::before {
+        content: '';
+        position: absolute;
+        top: 25px;
+        left: 0;
+        right: 50%;
+        height: 3px;
+        background-color: #e0e0e0;
+        z-index: -1;
+    }
+
+    .wizard-step:first-child::before {
+        display: none;
+    }
+
+    .wizard-step.completed::before {
+        background-color: var(--bio-light-green);
+    }
+
+    .cliente-info-card {
+        background: linear-gradient(135deg, var(--bio-green) 0%, var(--bio-light-green) 100%);
+        color: white;
+        border: none;
+    }
+
+    .flash-section {
+        border: 2px solid #ffc107;
+        border-radius: 10px;
+    }
+
+    .flash-header {
+        background: linear-gradient(135deg, #ffc107 0%, #ffb300 100%);
+        color: #000;
+    }
+
+    .carrito-table {
+        background: white;
+    }
+
+    .total-card {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-left: 5px solid var(--bio-green);
+    }
+
+    .btn-xl {
+        padding: 1rem 3rem;
+        font-size: 1.1rem;
+        border-radius: 12px;
+    }
+
+    .empty-cart {
+        padding: 3rem;
+        text-align: center;
+        background: #f8f9fa;
+        border-radius: 10px;
+        border: 2px dashed #dee2e6;
+    }
+
+    .flash-badge {
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.7; }
+        100% { opacity: 1; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-cart-plus"></i> Crear Nuevo Pedido - Paso 2: Agregar Productos</h1>
+</div>
+
+<!-- Wizard Progress -->
+<div class="card card-admin mb-4">
+    <div class="card-body">
+        <div class="wizard-progress">
+            <div class="wizard-step completed">
+                <div class="wizard-step-circle">
+                    <i class="bi bi-check"></i>
+                </div>
+                <div class="wizard-step-title">Seleccionar Cliente</div>
+            </div>
+            <div class="wizard-step active">
+                <div class="wizard-step-circle">
+                    <i class="bi bi-cart"></i>
+                </div>
+                <div class="wizard-step-title">Agregar Productos</div>
+            </div>
+            <div class="wizard-step">
+                <div class="wizard-step-circle">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <div class="wizard-step-title">Confirmar</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Informacion del Cliente -->
+<div class="card cliente-info-card mb-4">
+    <div class="card-body">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h4 class="mb-2">
+                    <i class="bi bi-building"></i> {{ cliente.nombre_empresa }}
+                </h4>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p class="mb-1"><i class="bi bi-person"></i> {{ cliente.contacto_nombre }}</p>
+                        <p class="mb-1"><i class="bi bi-telephone"></i> {{ cliente.telefono }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-1"><i class="bi bi-envelope"></i> {{ cliente.email }}</p>
+                        <p class="mb-1"><i class="bi bi-geo-alt"></i> {{ cliente.direccion }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-end">
+                <a href="{% url 'admin_pedido_crear_paso1' %}" class="btn btn-light">
+                    <i class="bi bi-arrow-left"></i> Cambiar Cliente
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Panel de Productos -->
+    <div class="col-md-8">
+        <!-- Productos Inventariables -->
+        <div class="card card-admin mb-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-box-seam"></i> Productos Inventariables</h5>
+            </div>
+            <div class="card-body">
+                {% if productos %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Producto</th>
+                                <th class="text-center">Stock</th>
+                                <th class="text-center">Precio</th>
+                                <th class="text-center" style="width: 200px;">Agregar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for producto in productos %}
+                            <tr>
+                                <td>
+                                    <strong>{{ producto.nombre }}</strong>
+                                    <br><small class="text-muted">{{ producto.categoria.nombre|default:"-" }}</small>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge {% if producto.stock_bajo %}bg-warning{% else %}bg-success{% endif %}">
+                                        {{ producto.stock_actual }} {{ producto.get_unidad_display }}
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <strong>${{ producto.precio|floatformat:0 }}</strong>
+                                </td>
+                                <td>
+                                    <form method="post" class="d-flex gap-2">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="agregar">
+                                        <input type="hidden" name="producto_id" value="{{ producto.id }}">
+                                        <input type="number" name="cantidad" value="1" min="0.01" max="{{ producto.stock_actual }}"
+                                               step="0.01" class="form-control form-control-sm" style="width: 80px;">
+                                        <button type="submit" class="btn btn-bio btn-sm">
+                                            <i class="bi bi-plus"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-box" style="font-size: 2rem;"></i>
+                    <p class="mb-0 mt-2">No hay productos inventariables con stock disponible</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Productos Flash -->
+        {% if productos_flash %}
+        <div class="card flash-section mb-4">
+            <div class="card-header flash-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-lightning-fill"></i> Productos Flash - Disponibles Hoy
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning py-2 mb-3">
+                    <i class="bi bi-info-circle"></i>
+                    <small>Estos productos son perecederos y deben venderse hoy. Provienen de lotes diarios activos.</small>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Producto</th>
+                                <th class="text-center">Disponible Hoy</th>
+                                <th class="text-center">Precio</th>
+                                <th class="text-center" style="width: 200px;">Agregar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in productos_flash %}
+                            <tr>
+                                <td>
+                                    <span class="badge bg-warning text-dark flash-badge me-1">
+                                        <i class="bi bi-lightning-fill"></i>
+                                    </span>
+                                    <strong>{{ item.producto.nombre }}</strong>
+                                    <br><small class="text-muted">{{ item.producto.categoria.nombre|default:"-" }}</small>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-info">
+                                        {{ item.cantidad_disponible }} {{ item.producto.get_unidad_display }}
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <strong>${{ item.producto.precio|floatformat:0 }}</strong>
+                                </td>
+                                <td>
+                                    <form method="post" class="d-flex gap-2">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="agregar">
+                                        <input type="hidden" name="producto_id" value="{{ item.producto.id }}">
+                                        <input type="number" name="cantidad" value="1" min="0.01" max="{{ item.cantidad_disponible }}"
+                                               step="0.01" class="form-control form-control-sm" style="width: 80px;">
+                                        <button type="submit" class="btn btn-warning btn-sm">
+                                            <i class="bi bi-plus"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Panel del Carrito -->
+    <div class="col-md-4">
+        <div class="card card-admin sticky-top" style="top: 20px;">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-cart"></i> Carrito ({{ carrito|length }})</h5>
+            </div>
+            <div class="card-body">
+                {% if carrito %}
+                <div class="list-group list-group-flush mb-3">
+                    {% for producto_id, item in carrito.items %}
+                    <div class="list-group-item px-0">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                {% if item.es_flash %}
+                                <span class="badge bg-warning text-dark me-1">
+                                    <i class="bi bi-lightning-fill"></i>
+                                </span>
+                                {% endif %}
+                                <strong>{{ item.nombre }}</strong>
+                                <br>
+                                <small class="text-muted">
+                                    {{ item.cantidad }} {{ item.unidad }} x ${{ item.precio|floatformat:0 }}
+                                </small>
+                            </div>
+                            <div class="text-end">
+                                <strong class="text-success">${{ item.subtotal|floatformat:0 }}</strong>
+                                <form method="post" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="eliminar">
+                                    <input type="hidden" name="producto_id" value="{{ producto_id }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger ms-2">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="card total-card">
+                    <div class="card-body py-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">Total:</h5>
+                            <h4 class="mb-0 text-success">${{ total|floatformat:0 }}</h4>
+                        </div>
+                    </div>
+                </div>
+
+                <form method="post" class="mt-3">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="finalizar">
+                    <button type="submit" class="btn btn-bio w-100 btn-lg">
+                        Continuar <i class="bi bi-arrow-right"></i>
+                    </button>
+                </form>
+                {% else %}
+                <div class="empty-cart">
+                    <i class="bi bi-cart-x text-muted" style="font-size: 3rem;"></i>
+                    <p class="text-muted mt-2 mb-0">Agrega productos al pedido</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Botones de Navegacion -->
+<div class="card card-admin mt-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between">
+            <div>
+                <a href="{% url 'admin_pedido_crear_paso1' %}" class="btn btn-outline-secondary btn-lg me-2">
+                    <i class="bi bi-arrow-left"></i> Volver
+                </a>
+                <a href="{% url 'admin_pedido_cancelar' %}" class="btn btn-outline-danger btn-lg">
+                    <i class="bi bi-x-circle"></i> Cancelar
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

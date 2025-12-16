@@ -1,0 +1,247 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}Cambiar Estado - Pedido #{{ pedido.numero_pedido }} - Biofresco Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <h1><i class="bi bi-arrow-repeat"></i> Cambiar Estado - {{ pedido.numero_pedido }}</h1>
+        <a href="{% url 'admin_pedido_detalle' pedido.pk %}" class="btn btn-outline-secondary btn-lg">
+            <i class="bi bi-arrow-left"></i> Volver
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <!-- Estado Actual -->
+        <div class="card card-admin mb-4">
+            <div class="card-body text-center py-4">
+                <h5 class="mb-3">Estado Actual</h5>
+                {% if pedido.estado == 'RECIBIDO' %}
+                <h2><span class="badge bg-warning text-dark fs-3"><i class="bi bi-inbox"></i> Recibido</span></h2>
+                {% elif pedido.estado == 'APROBADO' %}
+                <h2><span class="badge bg-info fs-3"><i class="bi bi-check-lg"></i> Aprobado</span></h2>
+                {% elif pedido.estado == 'EN_PREPARACION' %}
+                <h2><span class="badge bg-primary fs-3"><i class="bi bi-box-seam"></i> En Preparacion</span></h2>
+                {% elif pedido.estado == 'LISTO' %}
+                <h2><span class="badge bg-success fs-3"><i class="bi bi-check-circle"></i> Listo para Despacho</span></h2>
+                {% elif pedido.estado == 'EN_DESPACHO' %}
+                <h2><span class="badge bg-secondary fs-3"><i class="bi bi-truck"></i> En Despacho</span></h2>
+                {% if pedido.camion %}
+                <p class="mt-2 text-muted"><i class="bi bi-truck"></i> {{ pedido.camion }}</p>
+                {% endif %}
+                {% elif pedido.estado == 'ENTREGADO' %}
+                <h2><span class="badge bg-dark fs-3"><i class="bi bi-check2-all"></i> Entregado</span></h2>
+                {% elif pedido.estado == 'CANCELADO' %}
+                <h2><span class="badge bg-danger fs-3"><i class="bi bi-x-circle"></i> Cancelado</span></h2>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Formulario de Cambio de Estado FLEXIBLE -->
+        <div class="card card-admin">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-arrow-repeat"></i> Cambiar Estado del Pedido</h5>
+                <small class="text-muted">Puedes avanzar o retroceder al estado que necesites</small>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <!-- Selector de Estado -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">
+                            <i class="bi bi-flag"></i> Nuevo Estado *
+                        </label>
+                        <select name="estado" class="form-select form-select-lg" required id="selectEstado">
+                            <option value="">-- Seleccionar nuevo estado --</option>
+                            {% for codigo, nombre in estados_disponibles %}
+                            <option value="{{ codigo }}"
+                                {% if codigo == 'RECIBIDO' %}data-color="warning" data-icon="inbox"{% endif %}
+                                {% if codigo == 'APROBADO' %}data-color="info" data-icon="check-lg"{% endif %}
+                                {% if codigo == 'EN_PREPARACION' %}data-color="primary" data-icon="box-seam"{% endif %}
+                                {% if codigo == 'LISTO' %}data-color="success" data-icon="check-circle"{% endif %}
+                                {% if codigo == 'EN_DESPACHO' %}data-color="secondary" data-icon="truck"{% endif %}
+                                {% if codigo == 'ENTREGADO' %}data-color="dark" data-icon="check2-all"{% endif %}
+                                {% if codigo == 'CANCELADO' %}data-color="danger" data-icon="x-circle"{% endif %}>
+                                {{ nombre }}
+                            </option>
+                            {% empty %}
+                            <option disabled>No hay estados disponibles para cambiar</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Seccion Camion (solo para EN_DESPACHO) -->
+                    <div class="mb-4" id="seccionCamion" style="display: none;">
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> Para despachar, seleccione un camion
+                        </div>
+                        <label class="form-label fw-bold">
+                            <i class="bi bi-truck"></i> Camion *
+                        </label>
+                        <select name="camion" class="form-select mb-3" id="selectCamion">
+                            <option value="">-- Seleccionar Camion --</option>
+                            {% for camion in camiones %}
+                            <option value="{{ camion.pk }}">
+                                {{ camion.patente }}{% if camion.nombre %} - {{ camion.nombre }}{% endif %}
+                                {% if camion.conductor %} ({{ camion.conductor }}){% endif %}
+                            </option>
+                            {% empty %}
+                            <option disabled>No hay camiones disponibles</option>
+                            {% endfor %}
+                        </select>
+
+                        <label class="form-label">
+                            <i class="bi bi-sort-numeric-down"></i> Orden de Entrega (opcional)
+                        </label>
+                        <input type="number" name="orden_entrega" class="form-control" min="1" placeholder="Ej: 1, 2, 3...">
+                        <small class="text-muted">Indica el orden en la ruta del camion</small>
+                    </div>
+
+                    <!-- Observaciones -->
+                    <div class="mb-4">
+                        <label for="observaciones" class="form-label fw-bold">
+                            <i class="bi bi-card-text"></i> Observaciones (opcional)
+                        </label>
+                        <textarea name="observaciones" id="observaciones" class="form-control" rows="3"
+                            placeholder="Agregar notas sobre el cambio de estado...">{{ pedido.notas_despacho }}</textarea>
+                        <small class="text-muted">Util para indicar motivos de retroceso o correcciones</small>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Advertencia de Retroceso -->
+                    <div class="alert alert-warning" id="alertaRetroceso" style="display: none;">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        <strong>Atencion:</strong> Si retrocede a un estado anterior a "Aprobado", el stock sera devuelto automaticamente.
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-bio btn-lg flex-fill">
+                            <i class="bi bi-check-circle"></i> Confirmar Cambio
+                        </button>
+                        <a href="{% url 'admin_pedido_detalle' pedido.pk %}" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Informacion del Pedido -->
+        <div class="card card-admin mt-4">
+            <div class="card-header bg-light">
+                <h6 class="mb-0"><i class="bi bi-info-circle"></i> Informacion del Pedido</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p class="mb-2"><strong>Cliente:</strong> {{ pedido.cliente.nombre_display }}</p>
+                        <p class="mb-2"><strong>Telefono:</strong> {{ pedido.cliente.telefono }}</p>
+                        <p class="mb-2"><strong>Direccion:</strong> {{ pedido.cliente.direccion|default:"Sin direccion" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-2"><strong>Total:</strong> <span class="text-success">${{ pedido.total|floatformat:0 }}</span></p>
+                        <p class="mb-2"><strong>Productos:</strong> {{ pedido.detalles.count }}</p>
+                        <p class="mb-2"><strong>Tipo:</strong> {{ pedido.get_tipo_entrega_display }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Historial de Estados -->
+        <div class="card card-admin mt-4">
+            <div class="card-header bg-light">
+                <h6 class="mb-0"><i class="bi bi-clock-history"></i> Historial de Fechas</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2">
+                        <i class="bi bi-calendar-event text-muted"></i>
+                        <strong>Recibido:</strong> {{ pedido.fecha_pedido|date:"d/m/Y H:i" }}
+                    </li>
+                    {% if pedido.fecha_aprobacion %}
+                    <li class="mb-2">
+                        <i class="bi bi-check text-info"></i>
+                        <strong>Aprobado:</strong> {{ pedido.fecha_aprobacion|date:"d/m/Y H:i" }}
+                    </li>
+                    {% endif %}
+                    {% if pedido.fecha_inicio_preparacion %}
+                    <li class="mb-2">
+                        <i class="bi bi-box-seam text-primary"></i>
+                        <strong>En Preparacion:</strong> {{ pedido.fecha_inicio_preparacion|date:"d/m/Y H:i" }}
+                    </li>
+                    {% endif %}
+                    {% if pedido.fecha_listo %}
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success"></i>
+                        <strong>Listo:</strong> {{ pedido.fecha_listo|date:"d/m/Y H:i" }}
+                    </li>
+                    {% endif %}
+                    {% if pedido.fecha_despacho %}
+                    <li class="mb-2">
+                        <i class="bi bi-truck text-secondary"></i>
+                        <strong>Despachado:</strong> {{ pedido.fecha_despacho|date:"d/m/Y H:i" }}
+                    </li>
+                    {% endif %}
+                    {% if pedido.fecha_entrega_real %}
+                    <li class="mb-2">
+                        <i class="bi bi-check2-all text-dark"></i>
+                        <strong>Entregado:</strong> {{ pedido.fecha_entrega_real|date:"d/m/Y H:i" }}
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-control, .form-select {
+        border-radius: 8px;
+        border: 2px solid #e0e0e0;
+        padding: 0.75rem;
+        transition: all 0.3s;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: var(--bio-green);
+        box-shadow: 0 0 0 0.2rem rgba(45, 80, 22, 0.15);
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const selectEstado = document.getElementById('selectEstado');
+    const seccionCamion = document.getElementById('seccionCamion');
+    const selectCamion = document.getElementById('selectCamion');
+    const alertaRetroceso = document.getElementById('alertaRetroceso');
+
+    const estadoActual = '{{ pedido.estado }}';
+    const estadosConStock = ['APROBADO', 'EN_PREPARACION', 'LISTO', 'EN_DESPACHO', 'ENTREGADO'];
+    const estadoActualTieneStock = estadosConStock.includes(estadoActual);
+
+    selectEstado.addEventListener('change', function() {
+        const nuevoEstado = this.value;
+
+        // Mostrar/ocultar seccion de camion
+        if (nuevoEstado === 'EN_DESPACHO') {
+            seccionCamion.style.display = 'block';
+            selectCamion.required = true;
+        } else {
+            seccionCamion.style.display = 'none';
+            selectCamion.required = false;
+        }
+
+        // Mostrar alerta de retroceso si aplica
+        const nuevoTieneStock = estadosConStock.includes(nuevoEstado);
+        if (estadoActualTieneStock && !nuevoTieneStock && nuevoEstado !== '') {
+            alertaRetroceso.style.display = 'block';
+        } else {
+            alertaRetroceso.style.display = 'none';
+        }
+    });
+});
+</script>
+{% endblock %}

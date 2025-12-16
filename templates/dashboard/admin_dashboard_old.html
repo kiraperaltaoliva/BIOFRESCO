@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard Administrativo - Biofresco{% endblock %}
+
+{% block content %}
+<h2 class="text-success mb-4">
+    <i class="bi bi-speedometer2"></i> Dashboard Administrativo
+</h2>
+
+<!-- KPIs Principales -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card border-danger shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-exclamation-triangle-fill text-danger" style="font-size: 2.5rem;"></i>
+                <h3 class="mt-2">{{ total_alertas }}</h3>
+                <p class="text-muted mb-0">Alertas Activas</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-warning shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-box-seam text-warning" style="font-size: 2.5rem;"></i>
+                <h3 class="mt-2">{{ pedidos_pendientes }}</h3>
+                <p class="text-muted mb-0">Pedidos Pendientes</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-info shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-basket text-info" style="font-size: 2.5rem;"></i>
+                <h3 class="mt-2">{{ total_productos }}</h3>
+                <p class="text-muted mb-0">Productos Activos</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-danger shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-trash text-danger" style="font-size: 2.5rem;"></i>
+                <h3 class="mt-2">${{ total_mermas_mes|floatformat:0 }}</h3>
+                <p class="text-muted mb-0">Mermas del Mes</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alertas Detalladas -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="bi bi-bell-fill"></i> Alertas Activas ({{ total_alertas }})</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <span class="badge bg-warning text-dark">Stock Bajo: {{ alertas_stock_bajo }}</span>
+                    </div>
+                    <div class="col-md-4">
+                        <span class="badge bg-warning text-dark">Próximo a Vencer: {{ alertas_proximo_vencer }}</span>
+                    </div>
+                    <div class="col-md-4">
+                        <span class="badge bg-danger">Vencidos: {{ alertas_vencido }}</span>
+                    </div>
+                </div>
+
+                {% if alertas_activas %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Tipo</th>
+                                <th>Producto</th>
+                                <th>Mensaje</th>
+                                <th>Fecha</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for alerta in alertas_activas %}
+                            <tr>
+                                <td>
+                                    <span class="badge {% if alerta.tipo == 'VENCIDO' %}bg-danger{% elif alerta.tipo == 'PROXIMO_VENCER' %}bg-warning text-dark{% else %}bg-info{% endif %}">
+                                        {{ alerta.get_tipo_display }}
+                                    </span>
+                                </td>
+                                <td>{{ alerta.producto.nombre }}</td>
+                                <td>{{ alerta.mensaje }}</td>
+                                <td>{{ alerta.fecha_creacion|date:"d/m/Y H:i" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">No hay alertas activas</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Productos Críticos -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="bi bi-graph-down"></i> Stock Bajo</h5>
+            </div>
+            <div class="card-body">
+                {% if productos_stock_bajo %}
+                <ul class="list-group list-group-flush">
+                    {% for producto in productos_stock_bajo %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        {{ producto.nombre }}
+                        <span class="badge bg-danger">{{ producto.stock_actual }} {{ producto.get_unidad_display }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted mb-0">No hay productos con stock bajo</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="bi bi-calendar-x"></i> Próximos a Vencer (5 días)</h5>
+            </div>
+            <div class="card-body">
+                {% if productos_por_vencer %}
+                <ul class="list-group list-group-flush">
+                    {% for producto in productos_por_vencer %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        {{ producto.nombre }}
+                        <span class="badge bg-danger">Vence: {{ producto.fecha_vencimiento|date:"d/m/Y" }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted mb-0">No hay productos próximos a vencer</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Pedidos Recientes y Top Productos -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-bag-check"></i> Pedidos Recientes</h5>
+            </div>
+            <div class="card-body">
+                {% if pedidos_recientes %}
+                <ul class="list-group list-group-flush">
+                    {% for pedido in pedidos_recientes %}
+                    <li class="list-group-item">
+                        <div class="d-flex justify-content-between">
+                            <strong>{{ pedido.numero_pedido }}</strong>
+                            <span class="badge {% if pedido.estado == 'CONFIRMADO' %}bg-success{% elif pedido.estado == 'PENDIENTE' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                                {{ pedido.get_estado_display }}
+                            </span>
+                        </div>
+                        <small class="text-muted">{{ pedido.cliente.nombre_empresa }} - ${{ pedido.total|floatformat:0 }}</small>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted mb-0">No hay pedidos recientes</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-graph-up"></i> Más Vendidos (30 días)</h5>
+            </div>
+            <div class="card-body">
+                {% if top_productos %}
+                <ul class="list-group list-group-flush">
+                    {% for item in top_productos %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        {{ item.producto__nombre }}
+                        <span class="badge bg-primary rounded-pill">{{ item.total_vendido|floatformat:1 }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted mb-0">No hay datos de ventas</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Accesos Rápidos -->
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-lightning-fill"></i> Accesos Rápidos</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3 mb-2">
+                        <a href="/admin/inventory/producto/" class="btn btn-outline-success w-100">
+                            <i class="bi bi-box"></i><br>Productos
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="/admin/orders/pedido/" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-cart"></i><br>Pedidos
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="/admin/inventory/merma/" class="btn btn-outline-danger w-100">
+                            <i class="bi bi-trash"></i><br>Mermas
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="/admin/inventory/alerta/" class="btn btn-outline-warning w-100">
+                            <i class="bi bi-bell"></i><br>Alertas
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro - Biofresco</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --verde-fresco: #4CAF50;
+            --verde-oscuro: #2E7D32;
+            --verde-lima: #8BC34A;
+            --amarillo-sol: #FFD93D;
+            --naranja-mango: #FF9800;
+            --naranja-papaya: #FF6B35;
+            --rojo-fresa: #E53935;
+            --morado-uva: #7B1FA2;
+            --rosa-sandia: #F48FB1;
+            --crema-suave: #FFF8E7;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            background: var(--crema-suave);
+            position: relative;
+        }
+
+        /* Fondo con imagen y overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                linear-gradient(135deg, rgba(255,248,231,0.93) 0%, rgba(200,230,201,0.90) 100%),
+                url('https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=1920') center/cover fixed;
+            z-index: -1;
+        }
+
+        /* Banner */
+        .banner-verano {
+            background: linear-gradient(135deg, var(--naranja-mango) 0%, var(--naranja-papaya) 50%, var(--rojo-fresa) 100%);
+            color: white;
+            padding: 35px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .banner-verano::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+            animation: shimmer 15s linear infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .banner-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 5px;
+        }
+
+        .brand-logo .sun-icon {
+            font-size: 2.5rem;
+            animation: rotateSun 10s linear infinite;
+            filter: drop-shadow(0 0 15px rgba(255,217,61,0.6));
+        }
+
+        @keyframes rotateSun {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .banner-verano h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 6px rgba(0,0,0,0.2);
+        }
+
+        .banner-verano .tagline {
+            font-size: 1rem;
+            font-weight: 300;
+            opacity: 0.95;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* Contenido Principal */
+        .main-content {
+            padding: 40px 20px;
+        }
+
+        .registro-card {
+            background: white;
+            border-radius: 24px;
+            box-shadow:
+                0 20px 60px rgba(0,0,0,0.12),
+                0 8px 25px rgba(0,0,0,0.08);
+            overflow: hidden;
+            max-width: 700px;
+            margin: 0 auto;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .registro-header {
+            background: linear-gradient(135deg, var(--verde-fresco) 0%, var(--verde-oscuro) 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .registro-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--amarillo-sol), var(--naranja-mango), var(--rojo-fresa), var(--morado-uva), var(--verde-lima));
+        }
+
+        .registro-header .header-icon {
+            width: 70px;
+            height: 70px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .registro-header .header-icon i {
+            font-size: 2rem;
+        }
+
+        .registro-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .registro-header p {
+            margin: 8px 0 0;
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        /* Promo Banner */
+        .promo-banner {
+            background: linear-gradient(135deg, var(--amarillo-sol) 0%, var(--naranja-mango) 100%);
+            padding: 12px 20px;
+            text-align: center;
+            color: #333;
+        }
+
+        .promo-banner i {
+            font-size: 1.3rem;
+            margin-right: 8px;
+        }
+
+        .promo-banner strong {
+            color: var(--rojo-fresa);
+        }
+
+        .registro-body {
+            padding: 30px;
+        }
+
+        /* Secciones del formulario */
+        .form-section {
+            margin-bottom: 25px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .section-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            color: white;
+        }
+
+        .section-icon.access { background: linear-gradient(135deg, var(--verde-fresco), var(--verde-oscuro)); }
+        .section-icon.info { background: linear-gradient(135deg, var(--naranja-mango), var(--naranja-papaya)); }
+        .section-icon.contact { background: linear-gradient(135deg, #2196F3, #1976D2); }
+        .section-icon.location { background: linear-gradient(135deg, var(--morado-uva), #9C27B0); }
+
+        .section-title {
+            font-weight: 600;
+            color: #333;
+            font-size: 1rem;
+            margin: 0;
+        }
+
+        .section-subtitle {
+            font-size: 0.8rem;
+            color: #888;
+            margin: 0;
+        }
+
+        /* Campos del formulario */
+        .form-label {
+            font-weight: 500;
+            color: #444;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+        }
+
+        .form-label i {
+            margin-right: 5px;
+            color: #888;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 10px;
+            border: 2px solid #e8e8e8;
+            padding: 12px 15px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--verde-fresco);
+            box-shadow: 0 0 0 4px rgba(76, 175, 80, 0.12);
+            background: white;
+        }
+
+        .form-control.is-invalid,
+        .form-select.is-invalid {
+            border-color: var(--rojo-fresa);
+        }
+
+        .required-star {
+            color: var(--rojo-fresa);
+            font-weight: bold;
+        }
+
+        .optional-badge {
+            background: linear-gradient(135deg, #f5f5f5, #e8e8e8);
+            color: #666;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 5px;
+            font-weight: 500;
+        }
+
+        .field-hint {
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 4px;
+        }
+
+        .field-error {
+            color: var(--rojo-fresa);
+            font-size: 0.8rem;
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .field-error i {
+            font-size: 0.85rem;
+        }
+
+        /* Boton de registro */
+        .btn-registro {
+            background: linear-gradient(135deg, var(--verde-fresco) 0%, var(--verde-oscuro) 100%);
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-registro::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-registro:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(76, 175, 80, 0.35);
+            color: white;
+        }
+
+        .btn-registro:hover::before {
+            left: 100%;
+        }
+
+        /* Alertas */
+        .alert {
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: none;
+            padding: 15px 20px;
+        }
+
+        .alert-danger {
+            background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+            color: #c62828;
+        }
+
+        /* Seccion de login */
+        .login-section {
+            text-align: center;
+            padding: 25px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #fff 100%);
+            border-top: 1px solid #eee;
+        }
+
+        .login-section p {
+            color: #666;
+            margin-bottom: 12px;
+        }
+
+        .btn-login-alt {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--verde-oscuro);
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            padding: 8px 20px;
+            border-radius: 20px;
+            border: 2px solid var(--verde-fresco);
+        }
+
+        .btn-login-alt:hover {
+            background: var(--verde-fresco);
+            color: white;
+        }
+
+        /* Nota obligatoria */
+        .required-note {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 20px;
+            padding: 10px 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid var(--verde-fresco);
+        }
+
+        /* Responsive */
+        @media (max-width: 576px) {
+            .banner-verano {
+                padding: 25px 15px;
+            }
+
+            .banner-verano h1 {
+                font-size: 1.8rem;
+            }
+
+            .registro-body {
+                padding: 20px;
+            }
+
+            .section-header {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Banner Verano -->
+    <div class="banner-verano">
+        <div class="banner-content">
+            <div class="brand-logo">
+                <i class="bi bi-sun-fill sun-icon"></i>
+            </div>
+            <h1><i class="bi bi-basket2-fill"></i> Biofresco</h1>
+            <p class="tagline">Productos Frescos - Directo del Campo</p>
+        </div>
+    </div>
+
+    <!-- Contenido Principal -->
+    <div class="main-content">
+        <div class="registro-card">
+            <div class="registro-header">
+                <div class="header-icon">
+                    <i class="bi bi-person-plus-fill"></i>
+                </div>
+                <h2>Crear Tu Cuenta</h2>
+                <p>Unete a la familia Biofresco y disfruta lo mas fresco</p>
+            </div>
+
+            <!-- Promo Banner -->
+            <div class="promo-banner">
+                <i class="bi bi-gift-fill"></i>
+                <span>Registrate hoy y obtendras <strong>10% de descuento</strong> en tu primera compra</span>
+            </div>
+
+            <div class="registro-body">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            <i class="bi bi-info-circle me-2"></i>{{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        {% for error in form.non_field_errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="required-note">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Los campos marcados con <span class="required-star">*</span> son obligatorios
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <!-- Seccion: Datos de Acceso -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <div class="section-icon access">
+                                <i class="bi bi-shield-lock"></i>
+                            </div>
+                            <div>
+                                <h3 class="section-title">Datos de Acceso</h3>
+                                <p class="section-subtitle">Tu email y contrasena para ingresar</p>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label for="email" class="form-label">
+                                    <i class="bi bi-envelope"></i>Correo Electronico <span class="required-star">*</span>
+                                </label>
+                                {{ form.email }}
+                                {% if form.email.errors %}
+                                    <div class="field-error"><i class="bi bi-exclamation-circle"></i>{{ form.email.errors.0 }}</div>
+                                {% endif %}
+                                <div class="field-hint">Este sera tu usuario para iniciar sesion</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="password1" class="form-label">
+                                    <i class="bi bi-lock"></i>Contrasena <span class="required-star">*</span>
+                                </label>
+                                {{ form.password1 }}
+                                {% if form.password1.errors %}
+                                    <div class="field-error"><i class="bi bi-exclamation-circle"></i>{{ form.password1.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="password2" class="form-label">
+                                    <i class="bi bi-lock-fill"></i>Confirmar Contrasena <span class="required-star">*</span>
+                                </label>
+                                {{ form.password2 }}
+                                {% if form.password2.errors %}
+                                    <div class="field-error"><i class="bi bi-exclamation-circle"></i>{{ form.password2.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Seccion: Informacion del Cliente -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <div class="section-icon info">
+                                <i class="bi bi-person-vcard"></i>
+                            </div>
+                            <div>
+                                <h3 class="section-title">Informacion del Cliente</h3>
+                                <p class="section-subtitle">Datos de tu empresa o negocio</p>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="tipo_cliente" class="form-label">
+                                    <i class="bi bi-tag"></i>Tipo de Cliente <span class="required-star">*</span>
+                                </label>
+                                {{ form.tipo_cliente }}
+                                {% if form.tipo_cliente.errors %}
+                                    <div class="field-error"><i class="bi bi-exclamation-circle"></i>{{ form.tipo_cliente.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="rut" class="form-label">
+                                    <i class="bi bi-card-text"></i>RUT <span class="required-star">*</span>
+                                </label>
+                                {{ form.rut }}
+                                {% if form.rut.errors %}
+                                    <div class="field-error"><i class="bi bi-exclamation-circle"></i>{{ form.rut.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-12">
+                                <label for="nombre_empresa" class="form-label">
+                                    <i class="bi bi-building"></i>Nombre de Empresa
+                                    <span class="optional-badge">Opcional</span>
+                                </label>
+                                {{ form.nombre_empresa }}
+                                {% if form.nombre_empresa.errors %}
+                                    <div class="field-error"><i class="bi bi-exclamation-circle"></i>{{ form.nombre_empresa.errors.0 }}</div>
+                                {% endif %}
+                                <div class="field-hint">Solo necesario si eres empresa, negocio o HORECA</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Seccion: Datos de Contacto -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <div class="section-icon contact">
+                                <i class="bi bi-person-badge"></i>
+                            </div>
+                            <div>
+                                <h3 class="section-title">Datos de Contacto</h3>
+                                <p class="section-subtitle">Como podemos comunicarnos contigo</p>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="nombre_contacto" class="form-label">
+                                    <i class="bi bi-person"></i>Nombre de Contacto <span class="required-star">*</span>
+                                </label>
+                                {{ form.nombre_contacto }}
+                                {% if form.nombre_contacto.errors %}
+                                    <div class="field-error"><i class="bi bi-exclamation-circle"></i>{{ form.nombre_contacto.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="telefono" class="form-label">
+                                    <i class="bi bi-telephone"></i>Telefono <span class="required-star">*</span>
+                                </label>
+                                {{ form.telefono }}
+                                {% if form.telefono.errors %}
+                                    <div class="field-error"><i class="bi bi-exclamation-circle"></i>{{ form.telefono.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Seccion: Direccion -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <div class="section-icon location">
+                                <i class="bi bi-geo-alt"></i>
+                            </div>
+                            <div>
+                                <h3 class="section-title">Direccion de Entrega</h3>
+                                <p class="section-subtitle">Puedes completar esto mas tarde</p>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label for="direccion" class="form-label">
+                                    <i class="bi bi-house"></i>Direccion
+                                    <span class="optional-badge">Opcional</span>
+                                </label>
+                                {{ form.direccion }}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="ciudad" class="form-label">
+                                    <i class="bi bi-building"></i>Ciudad
+                                    <span class="optional-badge">Opcional</span>
+                                </label>
+                                {{ form.ciudad }}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="region" class="form-label">
+                                    <i class="bi bi-map"></i>Region
+                                    <span class="optional-badge">Opcional</span>
+                                </label>
+                                {{ form.region }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-registro mt-3">
+                        <i class="bi bi-check-circle me-2"></i>Crear Mi Cuenta Biofresco
+                    </button>
+                </form>
+            </div>
+
+            <div class="login-section">
+                <p><i class="bi bi-person-check me-1"></i> ¿Ya tienes cuenta?</p>
+                <a href="{% url 'cliente_login' %}" class="btn-login-alt">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                    Iniciar Sesion
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

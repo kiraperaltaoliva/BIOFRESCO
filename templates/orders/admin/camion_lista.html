@@ -1,0 +1,201 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}Camiones - Biofresco Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <h1><i class="bi bi-truck"></i> Gestion de Camiones</h1>
+        <a href="{% url 'admin_camion_crear' %}" class="btn btn-bio btn-lg">
+            <i class="bi bi-plus-circle"></i> Agregar Camion
+        </a>
+    </div>
+</div>
+
+<!-- KPIs -->
+<div class="row mb-4 g-3">
+    <div class="col-md-3">
+        <div class="card card-admin border-start border-success border-4">
+            <div class="card-body text-center">
+                <i class="bi bi-check-circle text-success" style="font-size: 2rem;"></i>
+                <h2 class="mt-2 mb-0 text-success">{{ total_disponibles }}</h2>
+                <p class="text-muted mb-0">Disponibles</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-admin border-start border-primary border-4">
+            <div class="card-body text-center">
+                <i class="bi bi-geo-alt text-primary" style="font-size: 2rem;"></i>
+                <h2 class="mt-2 mb-0 text-primary">{{ total_en_ruta }}</h2>
+                <p class="text-muted mb-0">En Ruta</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-admin border-start border-warning border-4">
+            <div class="card-body text-center">
+                <i class="bi bi-tools text-warning" style="font-size: 2rem;"></i>
+                <h2 class="mt-2 mb-0 text-warning">{{ total_mantencion }}</h2>
+                <p class="text-muted mb-0">En Mantencion</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-admin border-start border-secondary border-4">
+            <div class="card-body text-center">
+                <i class="bi bi-x-circle text-secondary" style="font-size: 2rem;"></i>
+                <h2 class="mt-2 mb-0 text-secondary">{{ total_inactivos }}</h2>
+                <p class="text-muted mb-0">Inactivos</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card card-admin mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label"><i class="bi bi-search"></i> Buscar</label>
+                <input type="text" name="q" class="form-control" placeholder="Patente, nombre, conductor..." value="{{ query }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label"><i class="bi bi-flag"></i> Estado</label>
+                <select name="estado" class="form-select">
+                    <option value="">Todos los estados</option>
+                    {% for valor, nombre in estados %}
+                    <option value="{{ valor }}" {% if request.GET.estado == valor %}selected{% endif %}>{{ nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label"><i class="bi bi-toggle-on"></i> Activo</label>
+                <select name="activo" class="form-select">
+                    <option value="">Todos</option>
+                    <option value="1" {% if request.GET.activo == '1' %}selected{% endif %}>Activos</option>
+                    <option value="0" {% if request.GET.activo == '0' %}selected{% endif %}>Inactivos</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-bio w-100">
+                    <i class="bi bi-funnel"></i> Filtrar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Lista de Camiones -->
+<div class="card card-admin">
+    <div class="card-header bg-bio text-white">
+        <h5 class="mb-0"><i class="bi bi-list-ul"></i> Lista de Camiones</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-admin align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Patente</th>
+                        <th>Nombre</th>
+                        <th>Conductor</th>
+                        <th class="text-center">Capacidad</th>
+                        <th class="text-center">Estado</th>
+                        <th class="text-center">Activo</th>
+                        <th class="text-center">Pedidos en Ruta</th>
+                        <th class="text-center" width="200">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for camion in camiones %}
+                    <tr class="{% if not camion.activo %}table-secondary{% endif %}">
+                        <td>
+                            <strong class="text-primary">{{ camion.patente }}</strong>
+                        </td>
+                        <td>{{ camion.nombre|default:"-" }}</td>
+                        <td>
+                            {% if camion.conductor %}
+                            <i class="bi bi-person"></i> {{ camion.conductor }}
+                            {% if camion.telefono_conductor %}
+                            <br><small class="text-muted"><i class="bi bi-telephone"></i> {{ camion.telefono_conductor }}</small>
+                            {% endif %}
+                            {% else %}
+                            <span class="text-muted">Sin asignar</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% if camion.capacidad_kg %}
+                            {{ camion.capacidad_kg|floatformat:0 }} kg
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% if camion.estado == 'DISPONIBLE' %}
+                            <span class="badge bg-success"><i class="bi bi-check-circle"></i> Disponible</span>
+                            {% elif camion.estado == 'EN_RUTA' %}
+                            <span class="badge bg-primary"><i class="bi bi-geo-alt"></i> En Ruta</span>
+                            {% elif camion.estado == 'MANTENCION' %}
+                            <span class="badge bg-warning text-dark"><i class="bi bi-tools"></i> Mantencion</span>
+                            {% elif camion.estado == 'INACTIVO' %}
+                            <span class="badge bg-secondary"><i class="bi bi-x-circle"></i> Inactivo</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% if camion.activo %}
+                            <span class="badge bg-success">Si</span>
+                            {% else %}
+                            <span class="badge bg-secondary">No</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% with pedidos_count=camion.pedidos_en_ruta.count %}
+                            {% if pedidos_count > 0 %}
+                            <span class="badge bg-info">{{ pedidos_count }} pedido{{ pedidos_count|pluralize }}</span>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                            {% endwith %}
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'admin_camion_editar' camion.pk %}" class="btn btn-outline-primary" title="Editar">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{% url 'admin_camion_cambiar_estado' camion.pk %}" class="btn btn-outline-info" title="Cambiar Estado">
+                                    <i class="bi bi-arrow-repeat"></i>
+                                </a>
+                                <form method="post" action="{% url 'admin_camion_toggle_activo' camion.pk %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-outline-{% if camion.activo %}danger{% else %}success{% endif %}"
+                                            title="{% if camion.activo %}Desactivar{% else %}Activar{% endif %}"
+                                            onclick="return confirm('{% if camion.activo %}Desactivar{% else %}Activar{% endif %} este camion?')">
+                                        <i class="bi bi-{% if camion.activo %}x-lg{% else %}check-lg{% endif %}"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-5">
+                            <i class="bi bi-truck text-muted" style="font-size: 3rem;"></i>
+                            <p class="text-muted mt-2">No hay camiones registrados</p>
+                            <a href="{% url 'admin_camion_crear' %}" class="btn btn-bio">
+                                <i class="bi bi-plus-circle"></i> Agregar Primer Camion
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .table-admin tbody tr:hover {
+        background-color: rgba(45, 80, 22, 0.05);
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,122 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}Proveedores - Biofresco Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <h1><i class="bi bi-truck"></i> Proveedores</h1>
+        <a href="{% url 'admin_proveedor_crear' %}" class="btn btn-bio btn-lg">
+            <i class="bi bi-plus-circle"></i> Nuevo Proveedor
+        </a>
+    </div>
+</div>
+
+<!-- Búsqueda -->
+<div class="card card-admin mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-10">
+                <label class="form-label"><i class="bi bi-search"></i> Buscar</label>
+                <input type="text" name="q" class="form-control" placeholder="Nombre, teléfono, email..." value="{{ query }}">
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-bio w-100">
+                    <i class="bi bi-funnel"></i> Buscar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Lista de Proveedores -->
+<div class="row">
+    {% for proveedor in page_obj %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card card-admin h-100">
+            <div class="card-body">
+                <h4 class="text-success mb-3">
+                    <i class="bi bi-building"></i> {{ proveedor.nombre }}
+                </h4>
+
+                <div class="mb-3">
+                    <p class="mb-2">
+                        <i class="bi bi-person-circle text-muted"></i>
+                        <strong>Contacto:</strong> {{ proveedor.contacto|default:"No especificado" }}
+                    </p>
+                    <p class="mb-2">
+                        <i class="bi bi-telephone text-muted"></i>
+                        <strong>Teléfono:</strong>
+                        <a href="tel:{{ proveedor.telefono }}" class="text-decoration-none">{{ proveedor.telefono }}</a>
+                    </p>
+                    <p class="mb-2">
+                        <i class="bi bi-envelope text-muted"></i>
+                        <strong>Email:</strong>
+                        <a href="mailto:{{ proveedor.email }}" class="text-decoration-none">{{ proveedor.email|default:"No especificado" }}</a>
+                    </p>
+                    <p class="mb-2">
+                        <i class="bi bi-geo-alt text-muted"></i>
+                        <strong>Dirección:</strong> {{ proveedor.direccion|default:"No especificada"|truncatewords:10 }}
+                    </p>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted">Productos</span>
+                        <span class="badge bg-success fs-6">{{ proveedor.productos.count }}</span>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <a href="{% url 'admin_proveedor_editar' proveedor.pk %}" class="btn btn-outline-primary w-100">
+                        <i class="bi bi-pencil"></i> Editar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card card-admin">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-inbox text-muted" style="font-size: 5rem;"></i>
+                <h4 class="text-muted mt-3">No hay proveedores registrados</h4>
+                <p class="text-muted">Comienza agregando tu primer proveedor</p>
+                <a href="{% url 'admin_proveedor_crear' %}" class="btn btn-bio btn-lg mt-3">
+                    <i class="bi bi-plus-circle"></i> Nuevo Proveedor
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Paginación -->
+{% if page_obj.has_other_pages %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page=1{% if query %}&q={{ query }}{% endif %}">Primera</a>
+        </li>
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}">Anterior</a>
+        </li>
+        {% endif %}
+
+        <li class="page-item active">
+            <span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+        </li>
+
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}">Siguiente</a>
+        </li>
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}">Última</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

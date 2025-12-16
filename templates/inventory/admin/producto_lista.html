@@ -1,0 +1,205 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}Productos - Biofresco Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <h1><i class="bi bi-box-seam"></i> Productos</h1>
+        <a href="{% url 'admin_producto_crear' %}" class="btn btn-bio btn-lg">
+            <i class="bi bi-plus-circle"></i> Nuevo Producto
+        </a>
+    </div>
+</div>
+
+<!-- Búsqueda y Filtros -->
+<div class="card card-admin mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label"><i class="bi bi-search"></i> Buscar</label>
+                <input type="text" name="q" class="form-control" placeholder="Nombre, descripción..." value="{{ query }}">
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label"><i class="bi bi-tags"></i> Categoría</label>
+                <select name="categoria" class="form-select">
+                    <option value="">Todas</option>
+                    {% for categoria in categorias %}
+                    <option value="{{ categoria.id }}">{{ categoria.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label"><i class="bi bi-sun"></i> Temporada</label>
+                <select name="temporada" class="form-select">
+                    <option value="">Todas</option>
+                    {% for valor, nombre in temporadas %}
+                    <option value="{{ valor }}">{{ nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label"><i class="bi bi-toggle-on"></i> Estado</label>
+                <select name="activo" class="form-select">
+                    <option value="">Todos</option>
+                    <option value="true">Activo</option>
+                    <option value="false">Inactivo</option>
+                </select>
+            </div>
+
+            <div class="col-md-1 d-flex align-items-end">
+                <button type="submit" class="btn btn-bio w-100">
+                    <i class="bi bi-funnel"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Lista de Productos -->
+<div class="card card-admin">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-admin align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th width="60">Imagen</th>
+                        <th>Nombre</th>
+                        <th>Categoría</th>
+                        <th>Stock</th>
+                        <th>Precio</th>
+                        <th>Temporada</th>
+                        <th>Estado</th>
+                        <th width="180" class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for producto in page_obj %}
+                    <tr>
+                        <td>
+                            {% if producto.get_imagen_url %}
+                            <img src="{{ producto.get_imagen_url }}" alt="{{ producto.nombre }}" class="rounded" style="width: 50px; height: 50px; object-fit: cover;">
+                            {% else %}
+                            <div class="bg-light rounded d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                <i class="bi bi-image text-muted"></i>
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if producto.es_no_inventariable %}
+                            <span class="badge bg-warning text-dark me-1" title="Producto Flash/Perecedero">
+                                <i class="bi bi-lightning-fill"></i>
+                            </span>
+                            {% endif %}
+                            <strong>{{ producto.nombre }}</strong>
+                            {% if producto.es_no_inventariable %}
+                            <br>
+                            {% if producto.disponible_hoy %}
+                            <span class="badge bg-success"><i class="bi bi-check-circle"></i> Disponible Hoy</span>
+                            {% else %}
+                            <span class="badge bg-secondary"><i class="bi bi-x-circle"></i> Sin Lote Hoy</span>
+                            {% endif %}
+                            {% else %}
+                            {% if producto.stock_bajo %}
+                            <br><span class="badge bg-warning text-dark"><i class="bi bi-exclamation-triangle"></i> Stock Bajo</span>
+                            {% endif %}
+                            {% if producto.proximo_a_vencer %}
+                            <br><span class="badge bg-danger"><i class="bi bi-calendar-x"></i> Por Vencer</span>
+                            {% endif %}
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if producto.categoria %}
+                            <span class="badge bg-info">{{ producto.categoria.nombre }}</span>
+                            {% else %}
+                            <span class="text-muted">Sin categoría</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if producto.es_no_inventariable %}
+                            <strong class="text-warning">
+                                {{ producto.cantidad_disponible_hoy }} {{ producto.get_unidad_display }}
+                            </strong>
+                            <br><small class="text-muted">Lote del dia</small>
+                            {% else %}
+                            <strong class="{% if producto.stock_bajo %}text-danger{% else %}text-success{% endif %}">
+                                {{ producto.stock_actual }} {{ producto.get_unidad_display }}
+                            </strong>
+                            <br><small class="text-muted">Min: {{ producto.stock_minimo }}</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <strong class="text-success">${{ producto.precio|floatformat:0 }}</strong>
+                        </td>
+                        <td>
+                            <span class="badge badge-bio {% if producto.temporada == 'VERANO' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                                {{ producto.get_temporada_display }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if producto.activo %}
+                            <span class="badge bg-success"><i class="bi bi-check-circle"></i> Activo</span>
+                            {% else %}
+                            <span class="badge bg-secondary"><i class="bi bi-x-circle"></i> Inactivo</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'admin_producto_detalle' producto.pk %}" class="btn btn-outline-info" title="Ver">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{% url 'admin_producto_editar' producto.pk %}" class="btn btn-outline-primary" title="Editar">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{% url 'admin_producto_eliminar' producto.pk %}" class="btn btn-outline-danger" title="Eliminar">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-5">
+                            <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+                            <p class="text-muted mt-2">No se encontraron productos</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Paginación -->
+        {% if page_obj.has_other_pages %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1{% if query %}&q={{ query }}{% endif %}">Primera</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}">Anterior</a>
+                </li>
+                {% endif %}
+
+                <li class="page-item active">
+                    <span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+                </li>
+
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}">Siguiente</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}">Última</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

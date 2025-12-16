@@ -1,0 +1,115 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}{% if form.instance.pk %}Editar{% else %}Crear{% endif %} Categoría - Biofresco Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <h1>
+            <i class="bi bi-tags"></i>
+            {% if form.instance.pk %}Editar Categoría{% else %}Nueva Categoría{% endif %}
+        </h1>
+        <a href="{% url 'admin_categoria_lista' %}" class="btn btn-outline-secondary btn-lg">
+            <i class="bi bi-arrow-left"></i> Cancelar
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card card-admin">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-4">
+                        <label for="{{ form.nombre.id_for_label }}" class="form-label fw-bold">
+                            <i class="bi bi-tag-fill"></i> Nombre de la Categoría *
+                        </label>
+                        {{ form.nombre }}
+                        {% if form.nombre.errors %}
+                            <div class="text-danger small mt-1">{{ form.nombre.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.descripcion.id_for_label }}" class="form-label fw-bold">
+                            <i class="bi bi-card-text"></i> Descripción
+                        </label>
+                        {{ form.descripcion }}
+                        {% if form.descripcion.errors %}
+                            <div class="text-danger small mt-1">{{ form.descripcion.errors }}</div>
+                        {% endif %}
+                        <small class="text-muted">Breve descripción de la categoría (opcional)</small>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-bio btn-lg flex-fill">
+                            <i class="bi bi-check-circle"></i>
+                            {% if form.instance.pk %}Actualizar{% else %}Crear{% endif %} Categoría
+                        </button>
+                        <a href="{% url 'admin_categoria_lista' %}" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {% if form.instance.pk %}
+        <!-- Productos asociados -->
+        <div class="card card-admin mt-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-box-seam"></i> Productos en esta Categoría</h5>
+            </div>
+            <div class="card-body">
+                {% if form.instance.productos.exists %}
+                <div class="list-group">
+                    {% for producto in form.instance.productos.all %}
+                    <a href="{% url 'admin_producto_detalle' producto.pk %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>{{ producto.nombre }}</strong>
+                                <br>
+                                <small class="text-muted">
+                                    Stock: {{ producto.stock_actual }} {{ producto.get_unidad_display }} |
+                                    Precio: ${{ producto.precio|floatformat:0 }}
+                                </small>
+                            </div>
+                            <span class="badge {% if producto.activo %}bg-success{% else %}bg-secondary{% endif %}">
+                                {% if producto.activo %}Activo{% else %}Inactivo{% endif %}
+                            </span>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                    <p class="mb-0 mt-2">No hay productos en esta categoría</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .form-control, .form-select {
+        border-radius: 8px;
+        border: 2px solid #e0e0e0;
+        padding: 0.75rem;
+        transition: all 0.3s;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: var(--bio-green);
+        box-shadow: 0 0 0 0.2rem rgba(45, 80, 22, 0.15);
+    }
+    textarea.form-control {
+        min-height: 120px;
+    }
+</style>
+{% endblock %}

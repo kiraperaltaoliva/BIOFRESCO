@@ -1,0 +1,209 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}{{ titulo }} - Biofresco Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-2">
+            <li class="breadcrumb-item"><a href="{% url 'admin_usuario_lista' %}">Usuarios</a></li>
+            <li class="breadcrumb-item active">{{ titulo }}</li>
+        </ol>
+    </nav>
+    <h1><i class="bi bi-person-{% if es_nuevo %}plus{% else %}gear{% endif %}"></i> {{ titulo }}</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card card-admin">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <!-- Datos de cuenta -->
+                    <h5 class="mb-3 text-success"><i class="bi bi-person-badge"></i> Datos de Cuenta</h5>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Usuario *</label>
+                            {{ form.username }}
+                            {% if form.username.errors %}
+                            <div class="text-danger small">{{ form.username.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email *</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}
+                            <div class="text-danger small">{{ form.email.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Nombre *</label>
+                            {{ form.first_name }}
+                            {% if form.first_name.errors %}
+                            <div class="text-danger small">{{ form.first_name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Apellido *</label>
+                            {{ form.last_name }}
+                            {% if form.last_name.errors %}
+                            <div class="text-danger small">{{ form.last_name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if es_nuevo %}
+                    <!-- Contraseña solo para nuevo usuario -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Contraseña *</label>
+                            {{ form.password1 }}
+                            {% if form.password1.errors %}
+                            <div class="text-danger small">{{ form.password1.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Confirmar Contraseña *</label>
+                            {{ form.password2 }}
+                            {% if form.password2.errors %}
+                            <div class="text-danger small">{{ form.password2.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <hr class="my-4">
+
+                    <!-- Perfil y rol -->
+                    <h5 class="mb-3 text-success"><i class="bi bi-shield-check"></i> Rol y Perfil</h5>
+
+                    <div class="row mb-3">
+                        {% if es_nuevo %}
+                        <div class="col-md-6">
+                            <label class="form-label">Rol *</label>
+                            {{ form.rol }}
+                            {% if form.rol.errors %}
+                            <div class="text-danger small">{{ form.rol.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Teléfono</label>
+                            {{ form.telefono }}
+                        </div>
+                        {% else %}
+                        <div class="col-md-6">
+                            <label class="form-label">Rol *</label>
+                            {{ profile_form.rol }}
+                            {% if profile_form.rol.errors %}
+                            <div class="text-danger small">{{ profile_form.rol.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Teléfono</label>
+                            {{ profile_form.telefono }}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row mb-3">
+                        {% if es_nuevo %}
+                        <div class="col-md-6">
+                            <label class="form-label">Fecha de Ingreso</label>
+                            {{ form.fecha_ingreso }}
+                        </div>
+                        {% else %}
+                        <div class="col-md-6">
+                            <label class="form-label">Fecha de Ingreso</label>
+                            {{ profile_form.fecha_ingreso }}
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check mt-4">
+                                {{ profile_form.activo }}
+                                <label class="form-check-label" for="{{ profile_form.activo.id_for_label }}">
+                                    Perfil Activo
+                                </label>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    {% if not es_nuevo %}
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <div class="form-check">
+                                {{ form.is_active }}
+                                <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
+                                    Usuario Activo (puede iniciar sesión)
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <hr class="my-4">
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'admin_usuario_lista' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-bio">
+                            <i class="bi bi-check-lg"></i> {% if es_nuevo %}Crear Usuario{% else %}Guardar Cambios{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <!-- Info de roles -->
+        <div class="card card-admin">
+            <div class="card-header bg-light">
+                <h6 class="mb-0"><i class="bi bi-info-circle"></i> Información de Roles</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <span class="badge bg-danger mb-1"><i class="bi bi-shield-fill"></i> Administrador</span>
+                    <p class="small text-muted mb-0">Control total del sistema. Gestiona usuarios, configuración y acceso a todas las funciones.</p>
+                </div>
+                <div class="mb-3">
+                    <span class="badge bg-info mb-1"><i class="bi bi-cart-plus-fill"></i> Compras</span>
+                    <p class="small text-muted mb-0">Proveedores, compras, stock entrante y gestión de productos flash.</p>
+                </div>
+                <div class="mb-3">
+                    <span class="badge bg-primary mb-1"><i class="bi bi-box-seam-fill"></i> Bodeguero</span>
+                    <p class="small text-muted mb-0">Verificar stock, ajustar inventario y registrar mermas. Solo lectura de pedidos.</p>
+                </div>
+                <div class="mb-3">
+                    <span class="badge bg-success mb-1"><i class="bi bi-clipboard-check-fill"></i> Operador</span>
+                    <p class="small text-muted mb-0">Crear y aprobar pedidos, gestionar clientes. No modifica inventario.</p>
+                </div>
+                <div>
+                    <span class="badge bg-secondary mb-1"><i class="bi bi-truck"></i> Despacho</span>
+                    <p class="small text-muted mb-0">Preparar pedidos, asignar camiones y gestionar entregas.</p>
+                </div>
+            </div>
+        </div>
+
+        {% if not es_nuevo %}
+        <!-- Info del usuario -->
+        <div class="card card-admin mt-3">
+            <div class="card-header bg-light">
+                <h6 class="mb-0"><i class="bi bi-clock-history"></i> Información</h6>
+            </div>
+            <div class="card-body">
+                <p class="small mb-1"><strong>Último acceso:</strong></p>
+                <p class="text-muted small">{{ usuario.last_login|default:"Nunca" }}</p>
+                <p class="small mb-1"><strong>Fecha de creación:</strong></p>
+                <p class="text-muted small mb-0">{{ usuario.date_joined }}</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

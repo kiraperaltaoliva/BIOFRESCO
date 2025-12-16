@@ -1,0 +1,270 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}{% if form.instance.pk %}Editar{% else %}Crear{% endif %} Producto - Biofresco Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <h1>
+            <i class="bi bi-box-seam"></i>
+            {% if form.instance.pk %}Editar Producto{% else %}Nuevo Producto{% endif %}
+        </h1>
+        <a href="{% url 'admin_producto_lista' %}" class="btn btn-outline-secondary btn-lg">
+            <i class="bi bi-arrow-left"></i> Cancelar
+        </a>
+    </div>
+</div>
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <div class="row">
+        <!-- Información Básica -->
+        <div class="col-md-8">
+            <div class="card card-admin mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> Información Básica</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label for="{{ form.nombre.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-pencil"></i> Nombre del Producto *
+                            </label>
+                            {{ form.nombre }}
+                            {% if form.nombre.errors %}
+                                <div class="text-danger small mt-1">{{ form.nombre.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label for="{{ form.tipo_producto.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-lightning-fill text-warning"></i> Tipo de Producto *
+                            </label>
+                            {{ form.tipo_producto }}
+                            {% if form.tipo_producto.errors %}
+                                <div class="text-danger small mt-1">{{ form.tipo_producto.errors }}</div>
+                            {% endif %}
+                            <small class="text-muted">Los productos flash usan lotes diarios</small>
+                        </div>
+
+                        <div class="col-md-12 mb-3">
+                            <label for="{{ form.descripcion.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-card-text"></i> Descripcion
+                            </label>
+                            {{ form.descripcion }}
+                            {% if form.descripcion.errors %}
+                                <div class="text-danger small mt-1">{{ form.descripcion.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.categoria.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-tags"></i> Categoría
+                            </label>
+                            {{ form.categoria }}
+                            {% if form.categoria.errors %}
+                                <div class="text-danger small mt-1">{{ form.categoria.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.temporada.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-sun"></i> Temporada *
+                            </label>
+                            {{ form.temporada }}
+                            {% if form.temporada.errors %}
+                                <div class="text-danger small mt-1">{{ form.temporada.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Precio y Stock -->
+            <div class="card card-admin mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-calculator"></i> Precio y Stock</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.precio.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-currency-dollar"></i> Precio *
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                {{ form.precio }}
+                            </div>
+                            {% if form.precio.errors %}
+                                <div class="text-danger small mt-1">{{ form.precio.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.unidad.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-rulers"></i> Unidad de Medida *
+                            </label>
+                            {{ form.unidad }}
+                            {% if form.unidad.errors %}
+                                <div class="text-danger small mt-1">{{ form.unidad.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.stock_actual.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-box-seam"></i> Stock Actual *
+                            </label>
+                            {{ form.stock_actual }}
+                            {% if form.stock_actual.errors %}
+                                <div class="text-danger small mt-1">{{ form.stock_actual.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.stock_minimo.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-exclamation-triangle"></i> Stock Mínimo *
+                            </label>
+                            {{ form.stock_minimo }}
+                            {% if form.stock_minimo.errors %}
+                                <div class="text-danger small mt-1">{{ form.stock_minimo.errors }}</div>
+                            {% endif %}
+                            <small class="text-muted">Se alertará cuando el stock esté por debajo de este valor</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Información Adicional -->
+            <div class="card card-admin mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-three-dots"></i> Información Adicional</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.proveedor.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-truck"></i> Proveedor
+                            </label>
+                            {{ form.proveedor }}
+                            {% if form.proveedor.errors %}
+                                <div class="text-danger small mt-1">{{ form.proveedor.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.fecha_vencimiento.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-calendar-event"></i> Fecha de Vencimiento
+                            </label>
+                            {{ form.fecha_vencimiento }}
+                            {% if form.fecha_vencimiento.errors %}
+                                <div class="text-danger small mt-1">{{ form.fecha_vencimiento.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-12 mb-3">
+                            <div class="form-check form-switch">
+                                {{ form.activo }}
+                                <label class="form-check-label fw-bold" for="{{ form.activo.id_for_label }}">
+                                    <i class="bi bi-toggle-on"></i> Producto Activo
+                                </label>
+                            </div>
+                            <small class="text-muted">Los productos inactivos no se mostrarán en la tienda</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Imagen -->
+        <div class="col-md-4">
+            <div class="card card-admin mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-image"></i> Imagen del Producto</h5>
+                </div>
+                <div class="card-body text-center">
+                    {% if form.instance.get_imagen_url %}
+                    <img src="{{ form.instance.get_imagen_url }}" alt="{{ form.instance.nombre }}" class="img-fluid rounded shadow mb-3" style="max-height: 300px;">
+                    {% else %}
+                    <div class="bg-light rounded shadow d-flex align-items-center justify-content-center mb-3" style="height: 300px;">
+                        <i class="bi bi-image text-muted" style="font-size: 5rem;"></i>
+                    </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">URL de Imagen (recomendado)</label>
+                        {{ form.imagen_url }}
+                        <small class="text-muted d-block mt-1">Pega la URL de una imagen externa</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">O subir archivo</label>
+                        {{ form.imagen }}
+                        {% if form.imagen.errors %}
+                            <div class="text-danger small mt-1">{{ form.imagen.errors }}</div>
+                        {% endif %}
+                        <small class="text-muted d-block mt-1">Formatos: JPG, PNG. Max: 5MB</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones de Acción -->
+            <div class="card card-admin">
+                <div class="card-body">
+                    <button type="submit" class="btn btn-bio w-100 btn-lg mb-2">
+                        <i class="bi bi-check-circle"></i>
+                        {% if form.instance.pk %}Actualizar{% else %}Crear{% endif %} Producto
+                    </button>
+                    <a href="{% url 'admin_producto_lista' %}" class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-x-circle"></i> Cancelar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<style>
+    {{ form.media }}
+    .form-control, .form-select {
+        border-radius: 8px;
+        border: 2px solid #e0e0e0;
+        padding: 0.75rem;
+        transition: all 0.3s;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: var(--bio-green);
+        box-shadow: 0 0 0 0.2rem rgba(45, 80, 22, 0.15);
+    }
+    textarea.form-control {
+        min-height: 120px;
+    }
+    .form-check-input:checked {
+        background-color: var(--bio-green);
+        border-color: var(--bio-green);
+    }
+    input[type="file"] {
+        border: 2px dashed #e0e0e0;
+        padding: 1rem;
+        border-radius: 8px;
+    }
+</style>
+
+{% block extra_js %}
+<script>
+    // Preview de imagen antes de subir
+    document.querySelector('input[type="file"]').addEventListener('change', function(e) {
+        if (e.target.files && e.target.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = document.querySelector('img');
+                if (img) {
+                    img.src = event.target.result;
+                }
+            };
+            reader.readAsDataURL(e.target.files[0]);
+        }
+    });
+</script>
+{% endblock %}
+{% endblock %}

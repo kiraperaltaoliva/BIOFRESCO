@@ -1,0 +1,193 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}Clientes - Biofresco Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <h1><i class="bi bi-people"></i> Clientes</h1>
+        <a href="{% url 'admin_cliente_crear' %}" class="btn btn-bio btn-lg">
+            <i class="bi bi-plus-circle"></i> Nuevo Cliente
+        </a>
+    </div>
+</div>
+
+<!-- Búsqueda y Filtros -->
+<div class="card card-admin mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label"><i class="bi bi-search"></i> Buscar</label>
+                <input type="text" name="q" class="form-control" placeholder="Nombre, email, teléfono, RUT..." value="{{ query }}">
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label"><i class="bi bi-toggle-on"></i> Estado</label>
+                <select name="activo" class="form-select">
+                    <option value="">Todos</option>
+                    <option value="true" {% if request.GET.activo == 'true' %}selected{% endif %}>Activos</option>
+                    <option value="false" {% if request.GET.activo == 'false' %}selected{% endif %}>Inactivos</option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label"><i class="bi bi-sort-down"></i> Ordenar por</label>
+                <select name="orden" class="form-select">
+                    <option value="-fecha_registro">Más recientes</option>
+                    <option value="nombre">Nombre A-Z</option>
+                    <option value="-total_pedidos">Más pedidos</option>
+                </select>
+            </div>
+
+            <div class="col-md-1 d-flex align-items-end">
+                <button type="submit" class="btn btn-bio w-100">
+                    <i class="bi bi-funnel"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Estadísticas Rápidas -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card card-admin border-success">
+            <div class="card-body text-center">
+                <i class="bi bi-people text-success" style="font-size: 2.5rem;"></i>
+                <h3 class="text-success mt-2">{{ total_clientes }}</h3>
+                <p class="text-muted mb-0">Total Clientes</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-admin border-info">
+            <div class="card-body text-center">
+                <i class="bi bi-check-circle text-info" style="font-size: 2.5rem;"></i>
+                <h3 class="text-info mt-2">{{ clientes_activos }}</h3>
+                <p class="text-muted mb-0">Clientes Activos</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-admin border-warning">
+            <div class="card-body text-center">
+                <i class="bi bi-calendar-plus text-warning" style="font-size: 2.5rem;"></i>
+                <h3 class="text-warning mt-2">{{ nuevos_mes }}</h3>
+                <p class="text-muted mb-0">Nuevos este Mes</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-admin border-secondary">
+            <div class="card-body text-center">
+                <i class="bi bi-cart text-secondary" style="font-size: 2.5rem;"></i>
+                <h3 class="text-secondary mt-2">{{ total_pedidos }}</h3>
+                <p class="text-muted mb-0">Pedidos Totales</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lista de Clientes -->
+<div class="card card-admin">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-admin align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Cliente</th>
+                        <th>Contacto</th>
+                        <th>RUT</th>
+                        <th>Dirección</th>
+                        <th>Pedidos</th>
+                        <th>Registro</th>
+                        <th>Estado</th>
+                        <th width="180" class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cliente in page_obj %}
+                    <tr>
+                        <td>
+                            <strong>{{ cliente.nombre }}</strong>
+                        </td>
+                        <td>
+                            <i class="bi bi-telephone text-muted"></i> {{ cliente.telefono }}<br>
+                            <small class="text-muted"><i class="bi bi-envelope"></i> {{ cliente.email|default:"No especificado" }}</small>
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary">{{ cliente.rut }}</span>
+                        </td>
+                        <td>
+                            <small>{{ cliente.direccion|default:"No especificada"|truncatewords:5 }}</small>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge bg-info fs-6">{{ cliente.pedidos.count }}</span>
+                        </td>
+                        <td>
+                            <small>{{ cliente.fecha_registro|date:"d/m/Y" }}</small>
+                        </td>
+                        <td>
+                            {% if cliente.activo %}
+                            <span class="badge bg-success"><i class="bi bi-check-circle"></i> Activo</span>
+                            {% else %}
+                            <span class="badge bg-secondary"><i class="bi bi-x-circle"></i> Inactivo</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'admin_cliente_detalle' cliente.pk %}" class="btn btn-outline-info" title="Ver">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{% url 'admin_cliente_editar' cliente.pk %}" class="btn btn-outline-primary" title="Editar">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{% url 'admin_cliente_eliminar' cliente.pk %}" class="btn btn-outline-danger" title="Desactivar">
+                                    <i class="bi bi-x-circle"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-5">
+                            <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+                            <p class="text-muted mt-2">No se encontraron clientes</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Paginación -->
+        {% if page_obj.has_other_pages %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1{% if query %}&q={{ query }}{% endif %}">Primera</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}">Anterior</a>
+                </li>
+                {% endif %}
+
+                <li class="page-item active">
+                    <span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+                </li>
+
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}">Siguiente</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}">Última</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

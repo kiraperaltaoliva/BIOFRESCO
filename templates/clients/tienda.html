@@ -1,0 +1,474 @@
+{% extends 'base.html' %}
+
+{% block title %}Biofresco - Frutas y Verduras Frescas de Verano{% endblock %}
+
+{% block content %}
+<!-- Hero Banner Verano -->
+<div class="banner-verano text-center">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1 class="display-3 fw-bold mb-3">
+                <span class="sol-icon"><i class="bi bi-sun-fill"></i></span>
+                Temporada de Verano
+            </h1>
+            <p class="lead mb-2">Las frutas y verduras mas frescas de la temporada</p>
+            <p class="h5 opacity-75">
+                <i class="bi bi-geo-alt-fill"></i> Directamente desde nuestros agricultores en La Calera
+            </p>
+            <div class="mt-4">
+                <span class="badge bg-white text-dark px-4 py-2 me-2" style="font-size: 1rem;">
+                    <i class="bi bi-truck"></i> Envio en 24hrs
+                </span>
+                <span class="badge bg-white text-dark px-4 py-2" style="font-size: 1rem;">
+                    <i class="bi bi-shield-check"></i> Calidad Garantizada
+                </span>
+            </div>
+        </div>
+        <div class="col-md-4 d-none d-md-block">
+            <img src="https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=400"
+                 alt="Frutas frescas"
+                 class="img-fluid rounded-circle shadow-lg"
+                 style="max-width: 250px; border: 5px solid rgba(255,255,255,0.3);">
+        </div>
+    </div>
+</div>
+
+<!-- Barra de busqueda Premium -->
+<div class="row mb-5">
+    <div class="col-lg-6 col-md-8 mx-auto">
+        <form method="get" action="{% url 'tienda' %}" class="position-relative">
+            <div class="input-group input-group-lg shadow-lg" style="border-radius: 50px; overflow: hidden;">
+                <span class="input-group-text bg-white border-0 ps-4">
+                    <i class="bi bi-search text-success"></i>
+                </span>
+                <input type="text" name="q" class="form-control border-0 py-3"
+                       placeholder="Buscar frutas, verduras, hierbas..."
+                       value="{{ query|default:'' }}"
+                       style="border-radius: 0;">
+                <button class="btn btn-agregar px-4" type="submit">
+                    Buscar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Categorias Rapidas -->
+<div class="row mb-5 g-3">
+    <div class="col-6 col-md-3">
+        <a href="?categoria=frutas" class="text-decoration-none">
+            <div class="category-card text-center p-4 rounded-4 bg-white shadow-sm h-100"
+                 style="transition: all 0.3s; cursor: pointer;"
+                 onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 15px 30px rgba(0,0,0,0.15)';"
+                 onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 5px 15px rgba(0,0,0,0.08)';">
+                <div style="font-size: 3rem;">
+                    <i class="bi bi-apple text-danger"></i>
+                </div>
+                <h6 class="mt-2 mb-0 text-dark">Frutas</h6>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a href="?categoria=verduras" class="text-decoration-none">
+            <div class="category-card text-center p-4 rounded-4 bg-white shadow-sm h-100"
+                 style="transition: all 0.3s; cursor: pointer;"
+                 onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 15px 30px rgba(0,0,0,0.15)';"
+                 onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 5px 15px rgba(0,0,0,0.08)';">
+                <div style="font-size: 3rem;">
+                    <i class="bi bi-flower1 text-success"></i>
+                </div>
+                <h6 class="mt-2 mb-0 text-dark">Verduras</h6>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a href="?categoria=hierbas" class="text-decoration-none">
+            <div class="category-card text-center p-4 rounded-4 bg-white shadow-sm h-100"
+                 style="transition: all 0.3s; cursor: pointer;"
+                 onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 15px 30px rgba(0,0,0,0.15)';"
+                 onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 5px 15px rgba(0,0,0,0.08)';">
+                <div style="font-size: 3rem;">
+                    <i class="bi bi-flower2 text-info"></i>
+                </div>
+                <h6 class="mt-2 mb-0 text-dark">Hierbas</h6>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a href="?tipo=flash" class="text-decoration-none">
+            <div class="category-card text-center p-4 rounded-4 bg-white shadow-sm h-100"
+                 style="transition: all 0.3s; cursor: pointer; background: linear-gradient(135deg, #fff5f5 0%, #ffe0e0 100%) !important;"
+                 onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 15px 30px rgba(231,76,60,0.2)';"
+                 onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 5px 15px rgba(0,0,0,0.08)';">
+                <div style="font-size: 3rem;">
+                    <i class="bi bi-lightning-fill text-warning"></i>
+                </div>
+                <h6 class="mt-2 mb-0 text-danger fw-bold">Flash del Dia</h6>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Productos de Temporada Verano -->
+{% if productos_verano %}
+<section class="mb-5">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <h2 class="section-title mb-0">
+            <i class="bi bi-sun-fill text-warning"></i> Productos de Verano
+        </h2>
+        <span class="badge-temporada">
+            <i class="bi bi-fire"></i> En Temporada
+        </span>
+    </div>
+
+    <div class="row g-4">
+        {% for producto in productos_verano %}
+        <div class="col-xl-3 col-lg-4 col-md-6">
+            <div class="card card-producto">
+                <div class="card-img-wrapper">
+                    {% if producto.get_imagen_url %}
+                    <img src="{{ producto.get_imagen_url }}" class="card-img-top" alt="{{ producto.nombre }}">
+                    {% else %}
+                    <div class="card-img-top bg-gradient d-flex align-items-center justify-content-center"
+                         style="height: 220px; background: linear-gradient(135deg, #a8e6cf 0%, #88d8b0 100%);">
+                        <i class="bi bi-basket text-white" style="font-size: 4rem; opacity: 0.5;"></i>
+                    </div>
+                    {% endif %}
+
+                    <!-- Badge de temporada -->
+                    <div class="position-absolute top-0 start-0 m-3">
+                        <span class="badge-temporada">
+                            <i class="bi bi-sun"></i> Verano
+                        </span>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <span class="badge bg-success bg-opacity-10 text-success mb-2">
+                        {{ producto.categoria.nombre|default:"Producto" }}
+                    </span>
+                    <h5 class="card-title">{{ producto.nombre }}</h5>
+
+                    {% if producto.descripcion %}
+                    <p class="text-muted small mb-2">{{ producto.descripcion|truncatewords:8 }}</p>
+                    {% endif %}
+
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="precio">${{ producto.precio|floatformat:0 }}</span>
+                        <span class="text-muted small">/ {{ producto.get_unidad_display }}</span>
+                    </div>
+
+                    <div class="d-flex align-items-center text-muted small mb-3">
+                        <i class="bi bi-box-seam me-1"></i>
+                        Stock: {{ producto.stock_actual|floatformat:0 }} {{ producto.get_unidad_display }}
+                    </div>
+
+                    {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'agregar_al_carrito' producto.id %}">
+                        {% csrf_token %}
+                        <div class="input-group">
+                            <input type="number" name="cantidad" class="form-control text-center"
+                                   value="1" min="0.1" step="0.1" max="{{ producto.stock_actual }}"
+                                   style="border-radius: 25px 0 0 25px;">
+                            <button type="submit" class="btn btn-agregar">
+                                <i class="bi bi-cart-plus"></i> Agregar
+                            </button>
+                        </div>
+                    </form>
+                    {% else %}
+                    <a href="{% url 'cliente_login' %}" class="btn btn-agregar w-100">
+                        <i class="bi bi-box-arrow-in-right"></i> Ingresar para comprar
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- Productos Flash del Dia -->
+{% if productos_flash %}
+<section class="mb-5">
+    <div class="flash-section p-4 rounded-4 mb-4"
+         style="background: linear-gradient(135deg, #fff5f5 0%, #ffe8e8 100%); border: 2px dashed #e74c3c;">
+        <div class="d-flex align-items-center justify-content-between flex-wrap">
+            <div>
+                <h2 class="section-title mb-0" style="color: #e74c3c;">
+                    <i class="bi bi-lightning-fill text-warning"></i> Productos Flash
+                </h2>
+                <p class="text-muted mb-0 mt-2">
+                    <i class="bi bi-clock"></i> Productos frescos del dia - Stock limitado
+                </p>
+            </div>
+            <span class="badge-flash">
+                <i class="bi bi-stopwatch"></i> Solo Hoy
+            </span>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {% for producto in productos_flash %}
+        <div class="col-xl-3 col-lg-4 col-md-6">
+            <div class="card card-producto" style="border: 2px solid #e74c3c;">
+                <div class="card-img-wrapper">
+                    {% if producto.get_imagen_url %}
+                    <img src="{{ producto.get_imagen_url }}" class="card-img-top" alt="{{ producto.nombre }}">
+                    {% else %}
+                    <div class="card-img-top bg-gradient d-flex align-items-center justify-content-center"
+                         style="height: 220px; background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);">
+                        <i class="bi bi-lightning text-white" style="font-size: 4rem; opacity: 0.5;"></i>
+                    </div>
+                    {% endif %}
+
+                    <div class="position-absolute top-0 start-0 m-3">
+                        <span class="badge-flash">
+                            <i class="bi bi-lightning-fill"></i> Flash
+                        </span>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <h5 class="card-title">{{ producto.nombre }}</h5>
+
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="precio" style="color: #e74c3c;">${{ producto.precio|floatformat:0 }}</span>
+                        <span class="text-muted small">/ {{ producto.get_unidad_display }}</span>
+                    </div>
+
+                    {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'agregar_al_carrito' producto.id %}">
+                        {% csrf_token %}
+                        <div class="input-group">
+                            <input type="number" name="cantidad" class="form-control text-center"
+                                   value="1" min="0.1" step="0.1"
+                                   style="border-radius: 25px 0 0 25px;">
+                            <button type="submit" class="btn btn-danger" style="border-radius: 0 25px 25px 0;">
+                                <i class="bi bi-cart-plus"></i> Agregar
+                            </button>
+                        </div>
+                    </form>
+                    {% else %}
+                    <a href="{% url 'cliente_login' %}" class="btn btn-danger w-100 rounded-pill">
+                        <i class="bi bi-box-arrow-in-right"></i> Ingresar
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- Todos los Productos -->
+<section class="mb-5">
+    <h2 class="section-title">
+        <i class="bi bi-grid-3x3-gap-fill"></i> Todos Nuestros Productos
+    </h2>
+
+    {% if todos_productos %}
+    <div class="row g-4">
+        {% for producto in todos_productos %}
+        <div class="col-xl-3 col-lg-4 col-md-6">
+            <div class="card card-producto">
+                <div class="card-img-wrapper">
+                    {% if producto.get_imagen_url %}
+                    <img src="{{ producto.get_imagen_url }}" class="card-img-top" alt="{{ producto.nombre }}">
+                    {% else %}
+                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 220px;">
+                        <i class="bi bi-image text-muted" style="font-size: 4rem;"></i>
+                    </div>
+                    {% endif %}
+
+                    {% if producto.temporada == 'VERANO' %}
+                    <div class="position-absolute top-0 start-0 m-3">
+                        <span class="badge-temporada">
+                            <i class="bi bi-sun"></i> Verano
+                        </span>
+                    </div>
+                    {% endif %}
+
+                    {% if producto.tipo_producto == 'NO_INVENTARIABLE' %}
+                    <div class="position-absolute top-0 end-0 m-3">
+                        <span class="badge-flash">
+                            <i class="bi bi-lightning-fill"></i>
+                        </span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="card-body">
+                    <span class="badge bg-success bg-opacity-10 text-success mb-2">
+                        {{ producto.categoria.nombre|default:"Producto" }}
+                    </span>
+                    <h5 class="card-title">{{ producto.nombre }}</h5>
+
+                    {% if producto.descripcion %}
+                    <p class="text-muted small mb-2">{{ producto.descripcion|truncatewords:8 }}</p>
+                    {% endif %}
+
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="precio">${{ producto.precio|floatformat:0 }}</span>
+                        <span class="text-muted small">/ {{ producto.get_unidad_display }}</span>
+                    </div>
+
+                    {% if producto.tipo_producto == 'INVENTARIABLE' %}
+                    <div class="d-flex align-items-center text-muted small mb-3">
+                        <i class="bi bi-box-seam me-1"></i>
+                        Stock: {{ producto.stock_actual|floatformat:0 }} {{ producto.get_unidad_display }}
+                    </div>
+                    {% endif %}
+
+                    {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'agregar_al_carrito' producto.id %}">
+                        {% csrf_token %}
+                        <div class="input-group">
+                            <input type="number" name="cantidad" class="form-control text-center"
+                                   value="1" min="0.1" step="0.1"
+                                   {% if producto.tipo_producto == 'INVENTARIABLE' %}max="{{ producto.stock_actual }}"{% endif %}
+                                   style="border-radius: 25px 0 0 25px;">
+                            <button type="submit" class="btn btn-agregar">
+                                <i class="bi bi-cart-plus"></i>
+                            </button>
+                        </div>
+                    </form>
+                    {% else %}
+                    <a href="{% url 'cliente_login' %}" class="btn btn-agregar w-100">
+                        <i class="bi bi-box-arrow-in-right"></i> Ingresar
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <div class="mb-4">
+            <i class="bi bi-search text-muted" style="font-size: 5rem;"></i>
+        </div>
+        <h4 class="text-muted">No se encontraron productos</h4>
+        <p class="text-muted">Intenta con otra busqueda o explora nuestras categorias</p>
+        <a href="{% url 'tienda' %}" class="btn btn-agregar">
+            <i class="bi bi-arrow-left"></i> Ver todos los productos
+        </a>
+    </div>
+    {% endif %}
+</section>
+
+<!-- Por que elegirnos -->
+<section class="mt-5 pt-5">
+    <h2 class="section-title text-center w-100 mb-5">
+        <i class="bi bi-heart-fill text-danger"></i> Por que elegirnos
+    </h2>
+
+    <div class="row g-4">
+        <div class="col-md-3 col-6">
+            <div class="feature-card">
+                <div class="icon-wrapper" style="background: linear-gradient(135deg, #e74c3c, #c0392b);">
+                    <i class="bi bi-truck"></i>
+                </div>
+                <h5>Entrega Rapida</h5>
+                <p class="text-muted small mb-0">Despacho en 24 horas a todo Santiago y La Calera</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="feature-card">
+                <div class="icon-wrapper" style="background: linear-gradient(135deg, #27ae60, #1e8449);">
+                    <i class="bi bi-leaf"></i>
+                </div>
+                <h5>100% Frescos</h5>
+                <p class="text-muted small mb-0">Productos cosechados y seleccionados diariamente</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="feature-card">
+                <div class="icon-wrapper" style="background: linear-gradient(135deg, #f39c12, #e67e22);">
+                    <i class="bi bi-award"></i>
+                </div>
+                <h5>Mejor Precio</h5>
+                <p class="text-muted small mb-0">Directo del productor, sin intermediarios</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="feature-card">
+                <div class="icon-wrapper" style="background: linear-gradient(135deg, #3498db, #2980b9);">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <h5>Garantia Total</h5>
+                <p class="text-muted small mb-0">Si no estas satisfecho, te devolvemos tu dinero</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Banner de temporada inferior -->
+<section class="mt-5">
+    <div class="p-5 rounded-4 text-center text-white position-relative overflow-hidden"
+         style="background: linear-gradient(135deg, #2ecc71 0%, #27ae60 50%, #1e8449 100%);">
+        <div class="position-absolute" style="top: -50px; right: -50px; font-size: 15rem; opacity: 0.1;">
+            <i class="bi bi-basket2"></i>
+        </div>
+        <h2 class="display-5 fw-bold mb-3 position-relative">
+            <i class="bi bi-gift"></i> Primera Compra
+        </h2>
+        <p class="lead mb-4 position-relative">
+            Registrate y obten un <strong>10% de descuento</strong> en tu primer pedido
+        </p>
+        {% if not user.is_authenticated %}
+        <a href="{% url 'cliente_registro' %}" class="btn btn-light btn-lg px-5 rounded-pill shadow">
+            <i class="bi bi-person-plus"></i> Registrarme Ahora
+        </a>
+        {% else %}
+        <p class="mb-0 position-relative">
+            <i class="bi bi-check-circle-fill"></i> Ya eres parte de la familia Biofresco
+        </p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Animaciones adicionales para la tienda */
+    .card-producto {
+        animation: fadeInUp 0.5s ease-out;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .card-producto:nth-child(1) { animation-delay: 0.1s; }
+    .card-producto:nth-child(2) { animation-delay: 0.2s; }
+    .card-producto:nth-child(3) { animation-delay: 0.3s; }
+    .card-producto:nth-child(4) { animation-delay: 0.4s; }
+
+    /* Input cantidad */
+    .card-producto input[type="number"] {
+        width: 80px;
+        border: 2px solid #e0e0e0;
+    }
+
+    .card-producto input[type="number"]:focus {
+        border-color: var(--verde-fresco);
+        box-shadow: none;
+    }
+
+    /* Quitar flechas del input number */
+    .card-producto input[type="number"]::-webkit-outer-spin-button,
+    .card-producto input[type="number"]::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,168 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}Ajustar Stock - {{ producto.nombre }} - Biofresco Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1><i class="bi bi-sliders"></i> Ajustar Stock</h1>
+            <p class="text-muted mb-0">{{ producto.nombre }} ({{ producto.get_unidad_display }})</p>
+        </div>
+        <a href="{% url 'admin_producto_detalle' producto.pk %}" class="btn btn-outline-secondary btn-lg">
+            <i class="bi bi-arrow-left"></i> Volver
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <!-- Stock Actual -->
+        <div class="card card-admin mb-4">
+            <div class="card-body text-center py-4">
+                <h5 class="mb-3">Stock Actual</h5>
+                <h1 class="display-4 {% if producto.stock_bajo %}text-danger{% else %}text-success{% endif %}">
+                    {{ producto.stock_actual|floatformat:2 }}
+                    <small class="text-muted fs-5">{{ producto.get_unidad_display }}</small>
+                </h1>
+                {% if producto.stock_bajo %}
+                <span class="badge bg-danger"><i class="bi bi-exclamation-triangle"></i> Stock Bajo</span>
+                {% endif %}
+                <p class="text-muted mt-2">Stock minimo: {{ producto.stock_minimo|floatformat:2 }} {{ producto.get_unidad_display }}</p>
+            </div>
+        </div>
+
+        <!-- Formulario de Ajuste -->
+        <div class="card card-admin">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-pencil-square"></i> Nuevo Stock</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <!-- Nuevo Stock -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">
+                            <i class="bi bi-box"></i> Nuevo Stock *
+                        </label>
+                        <div class="input-group input-group-lg">
+                            <input type="number" name="nuevo_stock" class="form-control"
+                                   value="{{ producto.stock_actual }}" step="0.01" min="0" required>
+                            <span class="input-group-text">{{ producto.get_unidad_display }}</span>
+                        </div>
+                        <small class="text-muted">Ingrese la cantidad real despues de verificar el inventario</small>
+                    </div>
+
+                    <!-- Observaciones -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">
+                            <i class="bi bi-card-text"></i> Observaciones (opcional)
+                        </label>
+                        <textarea name="observaciones" class="form-control" rows="2"
+                            placeholder="Motivo del ajuste, verificacion de inventario, etc."></textarea>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Seccion de Merma OPCIONAL -->
+                    <div class="mb-4">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="registrar_merma"
+                                   id="registrarMerma" onchange="toggleMermaSection()">
+                            <label class="form-check-label fw-bold" for="registrarMerma">
+                                <i class="bi bi-trash text-danger"></i> Registrar Merma (opcional)
+                            </label>
+                        </div>
+                        <small class="text-muted">
+                            Active esta opcion si encontro producto danado, vencido o inutilizable
+                        </small>
+                    </div>
+
+                    <div id="seccionMerma" style="display: none;">
+                        <div class="card border-danger mb-4">
+                            <div class="card-body bg-light">
+                                <h6 class="text-danger mb-3"><i class="bi bi-exclamation-triangle"></i> Datos de Merma</h6>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Cantidad de Merma</label>
+                                        <div class="input-group">
+                                            <input type="number" name="cantidad_merma" class="form-control"
+                                                   step="0.01" min="0" placeholder="0.00">
+                                            <span class="input-group-text">{{ producto.get_unidad_display }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Motivo de Merma</label>
+                                        <select name="motivo_merma" class="form-select">
+                                            {% for codigo, nombre in motivos_merma %}
+                                            <option value="{{ codigo }}">{{ nombre }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="alert alert-warning small mb-0">
+                                    <i class="bi bi-info-circle"></i>
+                                    La merma se descontara del nuevo stock ingresado. Ejemplo:
+                                    Nuevo stock 100, merma 5 = Stock final 95
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-bio btn-lg flex-fill">
+                            <i class="bi bi-check-circle"></i> Guardar Ajuste
+                        </button>
+                        <a href="{% url 'admin_producto_detalle' producto.pk %}" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Info del Producto -->
+        <div class="card card-admin mt-4">
+            <div class="card-header bg-light">
+                <h6 class="mb-0"><i class="bi bi-info-circle"></i> Informacion del Producto</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p class="mb-2"><strong>Categoria:</strong> {{ producto.categoria.nombre|default:"-" }}</p>
+                        <p class="mb-2"><strong>Proveedor:</strong> {{ producto.proveedor.nombre|default:"-" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-2"><strong>Precio:</strong> ${{ producto.precio|floatformat:0 }}</p>
+                        <p class="mb-2"><strong>Tipo:</strong> {{ producto.get_tipo_producto_display }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-control, .form-select {
+        border-radius: 8px;
+        border: 2px solid #e0e0e0;
+        padding: 0.75rem;
+        transition: all 0.3s;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: var(--bio-green);
+        box-shadow: 0 0 0 0.2rem rgba(45, 80, 22, 0.15);
+    }
+</style>
+
+<script>
+function toggleMermaSection() {
+    const checkbox = document.getElementById('registrarMerma');
+    const seccion = document.getElementById('seccionMerma');
+    seccion.style.display = checkbox.checked ? 'block' : 'none';
+}
+</script>
+{% endblock %}

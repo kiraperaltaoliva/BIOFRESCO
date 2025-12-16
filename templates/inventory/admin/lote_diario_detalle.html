@@ -1,0 +1,334 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}Lote: {{ lote.producto.nombre }} - Biofresco Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <h1>
+            <i class="bi bi-lightning-fill text-warning"></i>
+            Lote: {{ lote.producto.nombre }}
+        </h1>
+        <div>
+            {% if lote.activo %}
+            <a href="{% url 'admin_lote_diario_cerrar' lote.pk %}" class="btn btn-danger btn-lg">
+                <i class="bi bi-lock"></i> Cerrar Lote
+            </a>
+            {% endif %}
+            <a href="{% url 'admin_lote_diario_lista' %}" class="btn btn-outline-secondary btn-lg">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Informacion del Lote -->
+    <div class="col-md-8">
+        <div class="card card-admin mb-4">
+            <div class="card-header bg-warning bg-opacity-25">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> Informacion del Lote</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th class="text-muted">Producto:</th>
+                                <td>
+                                    <a href="{% url 'admin_producto_detalle' lote.producto.pk %}">
+                                        <strong>{{ lote.producto.nombre }}</strong>
+                                    </a>
+                                    <span class="badge bg-warning text-dark ms-1">
+                                        <i class="bi bi-lightning-fill"></i> Flash
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="text-muted">Fecha del Lote:</th>
+                                <td><strong>{{ lote.fecha|date:"d/m/Y" }}</strong></td>
+                            </tr>
+                            <tr>
+                                <th class="text-muted">Estado:</th>
+                                <td>
+                                    {% if lote.activo %}
+                                    <span class="badge bg-success fs-6">
+                                        <i class="bi bi-circle-fill"></i> Activo
+                                    </span>
+                                    {% else %}
+                                    <span class="badge bg-secondary fs-6">
+                                        <i class="bi bi-lock-fill"></i> Cerrado
+                                    </span>
+                                    <br>
+                                    <small class="text-muted">{{ lote.fecha_cierre|date:"d/m/Y H:i" }}</small>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="text-muted">Registrado por:</th>
+                                <td><i class="bi bi-person-circle"></i> {{ lote.usuario.username }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th class="text-muted">Cantidad Adquirida:</th>
+                                <td><strong class="text-primary fs-5">{{ lote.cantidad_adquirida }} {{ lote.producto.get_unidad_display }}</strong></td>
+                            </tr>
+                            <tr>
+                                <th class="text-muted">Cantidad Vendida:</th>
+                                <td><strong class="text-success fs-5">{{ lote.cantidad_vendida }} {{ lote.producto.get_unidad_display }}</strong></td>
+                            </tr>
+                            {% if lote.activo %}
+                            <tr>
+                                <th class="text-muted">Disponible:</th>
+                                <td>
+                                    {% if lote.cantidad_disponible > 0 %}
+                                    <strong class="text-info fs-5">{{ lote.cantidad_disponible }} {{ lote.producto.get_unidad_display }}</strong>
+                                    {% else %}
+                                    <span class="badge bg-secondary fs-6">Agotado</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <th class="text-muted">Merma:</th>
+                                <td>
+                                    {% if lote.cantidad_merma > 0 %}
+                                    <strong class="text-danger fs-5">{{ lote.cantidad_merma }} {{ lote.producto.get_unidad_display }}</strong>
+                                    {% else %}
+                                    <span class="text-success"><i class="bi bi-check-circle"></i> Sin merma</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endif %}
+                            {% if lote.costo_adquisicion %}
+                            <tr>
+                                <th class="text-muted">Costo Adquisicion:</th>
+                                <td><strong>${{ lote.costo_adquisicion|floatformat:0 }}</strong></td>
+                            </tr>
+                            {% endif %}
+                        </table>
+                    </div>
+                </div>
+
+                {% if lote.observaciones %}
+                <div class="alert alert-light mt-3">
+                    <i class="bi bi-chat-left-text"></i> <strong>Observaciones:</strong>
+                    <p class="mb-0">{{ lote.observaciones }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Estadisticas -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card card-admin border-success">
+                    <div class="card-body text-center">
+                        <i class="bi bi-graph-up-arrow text-success" style="font-size: 2rem;"></i>
+                        <h3 class="text-success mt-2">{{ lote.porcentaje_vendido|floatformat:0 }}%</h3>
+                        <p class="text-muted mb-0">Vendido</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card card-admin border-primary">
+                    <div class="card-body text-center">
+                        <i class="bi bi-currency-dollar text-primary" style="font-size: 2rem;"></i>
+                        <h3 class="text-primary mt-2">${{ lote.valor_vendido|floatformat:0 }}</h3>
+                        <p class="text-muted mb-0">Valor Vendido</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card card-admin border-danger">
+                    <div class="card-body text-center">
+                        <i class="bi bi-trash text-danger" style="font-size: 2rem;"></i>
+                        <h3 class="text-danger mt-2">${{ lote.valor_merma|floatformat:0 }}</h3>
+                        <p class="text-muted mb-0">Valor Merma</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Movimientos del Lote -->
+        <div class="card card-admin">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-arrow-left-right"></i> Movimientos del Lote</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Fecha/Hora</th>
+                                <th>Tipo</th>
+                                <th>Cantidad</th>
+                                <th>Valor</th>
+                                <th>Pedido</th>
+                                <th>Usuario</th>
+                                <th>Observaciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for mov in movimientos %}
+                            <tr>
+                                <td>
+                                    <small>{{ mov.fecha|date:"d/m/Y" }}</small><br>
+                                    <small class="text-muted">{{ mov.fecha|date:"H:i" }}</small>
+                                </td>
+                                <td>
+                                    {% if mov.tipo == 'ADQUISICION' %}
+                                    <span class="badge bg-primary">
+                                        <i class="bi bi-box-arrow-in-down"></i> Adquisicion
+                                    </span>
+                                    {% elif mov.tipo == 'VENTA' %}
+                                    <span class="badge bg-success">
+                                        <i class="bi bi-cart-check"></i> Venta
+                                    </span>
+                                    {% else %}
+                                    <span class="badge bg-danger">
+                                        <i class="bi bi-trash"></i> Merma
+                                    </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <strong>{{ mov.cantidad }} {{ lote.producto.get_unidad_display }}</strong>
+                                </td>
+                                <td>
+                                    <strong>${{ mov.valor|floatformat:0 }}</strong>
+                                </td>
+                                <td>
+                                    {% if mov.pedido %}
+                                    <a href="{% url 'admin_pedido_detalle' mov.pedido.pk %}">
+                                        #{{ mov.pedido.pk }}
+                                    </a>
+                                    {% else %}
+                                    <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <small><i class="bi bi-person-circle"></i> {{ mov.usuario.username|default:"-" }}</small>
+                                </td>
+                                <td>
+                                    <small>{{ mov.observaciones|default:"-"|truncatewords:10 }}</small>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center py-4">
+                                    <i class="bi bi-inbox text-muted" style="font-size: 2rem;"></i>
+                                    <p class="text-muted mt-2 mb-0">No hay movimientos registrados</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel lateral -->
+    <div class="col-md-4">
+        <!-- Resumen Visual -->
+        <div class="card card-admin mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-pie-chart"></i> Resumen</h5>
+            </div>
+            <div class="card-body">
+                <div class="progress mb-3" style="height: 25px;">
+                    <div class="progress-bar bg-success" role="progressbar"
+                         style="width: {{ lote.porcentaje_vendido }}%"
+                         title="Vendido: {{ lote.cantidad_vendida }}">
+                        {% if lote.porcentaje_vendido > 10 %}Vendido{% endif %}
+                    </div>
+                    {% if not lote.activo and lote.cantidad_merma > 0 %}
+                    {% widthratio lote.cantidad_merma lote.cantidad_adquirida 100 as pct_merma %}
+                    <div class="progress-bar bg-danger" role="progressbar"
+                         style="width: {{ pct_merma }}%"
+                         title="Merma: {{ lote.cantidad_merma }}">
+                        {% if pct_merma > 10 %}Merma{% endif %}
+                    </div>
+                    {% elif lote.activo %}
+                    {% widthratio lote.cantidad_disponible lote.cantidad_adquirida 100 as pct_disp %}
+                    <div class="progress-bar bg-info" role="progressbar"
+                         style="width: {{ pct_disp }}%"
+                         title="Disponible: {{ lote.cantidad_disponible }}">
+                        {% if pct_disp > 10 %}Disponible{% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span><i class="bi bi-box-arrow-in-down text-primary"></i> Adquirido</span>
+                        <strong>{{ lote.cantidad_adquirida }}</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span><i class="bi bi-cart-check text-success"></i> Vendido</span>
+                        <strong class="text-success">{{ lote.cantidad_vendida }}</strong>
+                    </li>
+                    {% if lote.activo %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span><i class="bi bi-box text-info"></i> Disponible</span>
+                        <strong class="text-info">{{ lote.cantidad_disponible }}</strong>
+                    </li>
+                    {% else %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span><i class="bi bi-trash text-danger"></i> Merma</span>
+                        <strong class="text-danger">{{ lote.cantidad_merma }}</strong>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+
+        <!-- Acciones -->
+        {% if lote.activo %}
+        <div class="card card-admin border-warning">
+            <div class="card-header bg-warning bg-opacity-25">
+                <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Lote Activo</h5>
+            </div>
+            <div class="card-body">
+                <p class="small text-muted">
+                    Este lote esta activo. El producto aparece disponible para pedidos.
+                </p>
+                <p class="small text-muted">
+                    Al cerrar el lote, cualquier cantidad no vendida se registrara como merma.
+                </p>
+                <a href="{% url 'admin_lote_diario_cerrar' lote.pk %}" class="btn btn-danger w-100">
+                    <i class="bi bi-lock"></i> Cerrar Lote
+                </a>
+            </div>
+        </div>
+        {% else %}
+        <div class="card card-admin border-secondary">
+            <div class="card-header bg-secondary bg-opacity-10">
+                <h5 class="mb-0"><i class="bi bi-lock-fill"></i> Lote Cerrado</h5>
+            </div>
+            <div class="card-body">
+                <p class="small text-muted mb-2">
+                    Este lote fue cerrado el:
+                </p>
+                <p class="fw-bold">{{ lote.fecha_cierre|date:"d/m/Y H:i" }}</p>
+                {% if lote.cantidad_merma > 0 %}
+                <div class="alert alert-danger small py-2">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    Se registro merma de {{ lote.cantidad_merma }} {{ lote.producto.get_unidad_display }}
+                    ({{ lote.valor_merma|floatformat:0 }} pesos)
+                </div>
+                {% else %}
+                <div class="alert alert-success small py-2">
+                    <i class="bi bi-check-circle"></i>
+                    Todo el producto fue vendido. Sin merma.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

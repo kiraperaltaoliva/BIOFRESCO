@@ -1,0 +1,289 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}Pedidos - Biofresco Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <h1>
+            <i class="bi bi-cart"></i>
+            {% if user.profile.rol == 'DESPACHO' %}
+                Pedidos para Despacho
+            {% elif user.profile.rol == 'BODEGUERO' %}
+                Ver Pedidos
+            {% else %}
+                Gestionar Pedidos
+            {% endif %}
+        </h1>
+        {% comment %} Solo OPERADOR y ADMIN pueden crear pedidos {% endcomment %}
+        {% if user.profile.rol == 'ADMIN' or user.profile.rol == 'OPERADOR' or user.is_superuser %}
+        <a href="{% url 'admin_pedido_crear_paso1' %}" class="btn btn-bio btn-lg">
+            <i class="bi bi-plus-circle"></i> Crear Nuevo Pedido
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card card-admin mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label"><i class="bi bi-search"></i> Buscar</label>
+                <input type="text" name="q" class="form-control" placeholder="Cliente, pedido #..." value="{{ query }}">
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label"><i class="bi bi-tag"></i> Estado</label>
+                <select name="estado" class="form-select">
+                    <option value="">Todos</option>
+                    <option value="RECIBIDO" {% if request.GET.estado == 'RECIBIDO' %}selected{% endif %}>Recibido</option>
+                    <option value="APROBADO" {% if request.GET.estado == 'APROBADO' %}selected{% endif %}>Aprobado</option>
+                    <option value="EN_PREPARACION" {% if request.GET.estado == 'EN_PREPARACION' %}selected{% endif %}>En Preparacion</option>
+                    <option value="LISTO" {% if request.GET.estado == 'LISTO' %}selected{% endif %}>Listo</option>
+                    <option value="EN_DESPACHO" {% if request.GET.estado == 'EN_DESPACHO' %}selected{% endif %}>En Despacho</option>
+                    <option value="ENTREGADO" {% if request.GET.estado == 'ENTREGADO' %}selected{% endif %}>Entregado</option>
+                    <option value="CANCELADO" {% if request.GET.estado == 'CANCELADO' %}selected{% endif %}>Cancelado</option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label"><i class="bi bi-calendar"></i> Desde</label>
+                <input type="date" name="fecha_desde" class="form-control" value="{{ request.GET.fecha_desde }}">
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label"><i class="bi bi-calendar"></i> Hasta</label>
+                <input type="date" name="fecha_hasta" class="form-control" value="{{ request.GET.fecha_hasta }}">
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label"><i class="bi bi-sort-down"></i> Ordenar</label>
+                <select name="orden" class="form-select">
+                    <option value="-fecha_pedido">Más recientes</option>
+                    <option value="fecha_pedido">Más antiguos</option>
+                    <option value="-total">Mayor total</option>
+                </select>
+            </div>
+
+            <div class="col-md-1 d-flex align-items-end">
+                <button type="submit" class="btn btn-bio w-100">
+                    <i class="bi bi-funnel"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Estadisticas por Estado -->
+<div class="row mb-4 g-2">
+    <div class="col">
+        <div class="card card-admin border-warning">
+            <div class="card-body text-center p-2">
+                <i class="bi bi-inbox text-warning" style="font-size: 1.5rem;"></i>
+                <h5 class="text-warning mt-1 mb-0">{{ total_recibidos }}</h5>
+                <small class="text-muted">Recibidos</small>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card card-admin border-info">
+            <div class="card-body text-center p-2">
+                <i class="bi bi-check-lg text-info" style="font-size: 1.5rem;"></i>
+                <h5 class="text-info mt-1 mb-0">{{ total_aprobados }}</h5>
+                <small class="text-muted">Aprobados</small>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card card-admin border-primary">
+            <div class="card-body text-center p-2">
+                <i class="bi bi-box-seam text-primary" style="font-size: 1.5rem;"></i>
+                <h5 class="text-primary mt-1 mb-0">{{ total_preparacion }}</h5>
+                <small class="text-muted">Preparando</small>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card card-admin border-success">
+            <div class="card-body text-center p-2">
+                <i class="bi bi-check-circle text-success" style="font-size: 1.5rem;"></i>
+                <h5 class="text-success mt-1 mb-0">{{ total_listos }}</h5>
+                <small class="text-muted">Listos</small>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card card-admin border-secondary">
+            <div class="card-body text-center p-2">
+                <i class="bi bi-truck text-secondary" style="font-size: 1.5rem;"></i>
+                <h5 class="text-secondary mt-1 mb-0">{{ total_en_despacho }}</h5>
+                <small class="text-muted">En Despacho</small>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card card-admin border-dark">
+            <div class="card-body text-center p-2">
+                <i class="bi bi-check2-all text-dark" style="font-size: 1.5rem;"></i>
+                <h5 class="text-dark mt-1 mb-0">{{ total_entregados }}</h5>
+                <small class="text-muted">Entregados</small>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card card-admin border-danger">
+            <div class="card-body text-center p-2">
+                <i class="bi bi-x-circle text-danger" style="font-size: 1.5rem;"></i>
+                <h5 class="text-danger mt-1 mb-0">{{ total_cancelados }}</h5>
+                <small class="text-muted">Cancelados</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lista de Pedidos -->
+<div class="card card-admin">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-admin align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Fecha</th>
+                        <th>Cliente</th>
+                        <th>Productos</th>
+                        <th>Total</th>
+                        <th>Estado</th>
+                        <th>Entrega</th>
+                        <th width="150" class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pedido in page_obj %}
+                    <tr>
+                        <td><strong>#{{ pedido.id }}</strong></td>
+                        <td>
+                            <small>{{ pedido.fecha_pedido|date:"d/m/Y" }}</small><br>
+                            <small class="text-muted">{{ pedido.fecha_pedido|date:"H:i" }}</small>
+                        </td>
+                        <td>
+                            <a href="{% url 'admin_cliente_detalle' pedido.cliente.pk %}" class="text-decoration-none">
+                                <strong>{{ pedido.cliente.nombre_empresa}}</strong>
+                            </a>
+                            <br>
+                            <small class="text-muted"><i class="bi bi-telephone"></i> {{ pedido.cliente.telefono }}</small>
+                        </td>
+                        <td>
+                            <span class="badge bg-info">{{ pedido.detalles.count }} productos</span>
+                        </td>
+                        <td>
+                            <strong class="text-success">${{ pedido.total|floatformat:0 }}</strong>
+                        </td>
+                        <td>
+                            {% if pedido.estado == 'RECIBIDO' %}
+                            <span class="badge bg-warning text-dark"><i class="bi bi-inbox"></i> Recibido</span>
+                            {% elif pedido.estado == 'APROBADO' %}
+                            <span class="badge bg-info"><i class="bi bi-check-lg"></i> Aprobado</span>
+                            {% elif pedido.estado == 'EN_PREPARACION' %}
+                            <span class="badge bg-primary"><i class="bi bi-box-seam"></i> Preparando</span>
+                            {% elif pedido.estado == 'LISTO' %}
+                            <span class="badge bg-success"><i class="bi bi-check-circle"></i> Listo</span>
+                            {% elif pedido.estado == 'EN_DESPACHO' %}
+                            <span class="badge bg-secondary"><i class="bi bi-truck"></i> En Despacho</span>
+                            {% elif pedido.estado == 'ENTREGADO' %}
+                            <span class="badge bg-dark"><i class="bi bi-check2-all"></i> Entregado</span>
+                            {% elif pedido.estado == 'CANCELADO' %}
+                            <span class="badge bg-danger"><i class="bi bi-x-circle"></i> Cancelado</span>
+                            {% else %}
+                            <span class="badge bg-light text-dark">{{ pedido.get_estado_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if pedido.fecha_entrega %}
+                            <small>{{ pedido.fecha_entrega|date:"d/m/Y H:i" }}</small>
+                            {% else %}
+                            <small class="text-muted">Sin fecha</small>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'admin_pedido_detalle' pedido.pk %}" class="btn btn-outline-info" title="Ver Detalle">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+
+                                {% comment %} OPERADOR/ADMIN: Aprobar pedidos recibidos {% endcomment %}
+                                {% if user.profile.rol == 'ADMIN' or user.profile.rol == 'OPERADOR' or user.is_superuser %}
+                                    {% if pedido.estado == 'RECIBIDO' %}
+                                    <a href="{% url 'admin_pedido_confirmar' pedido.pk %}" class="btn btn-outline-success" title="Aprobar Pedido">
+                                        <i class="bi bi-check-lg"></i>
+                                    </a>
+                                    {% endif %}
+                                {% endif %}
+
+                                {% comment %} DESPACHO/ADMIN: Avanzar estados de preparacion y despacho {% endcomment %}
+                                {% if user.profile.rol == 'ADMIN' or user.profile.rol == 'DESPACHO' or user.is_superuser %}
+                                    {% if pedido.estado == 'APROBADO' %}
+                                    <a href="{% url 'admin_pedido_cambiar_estado' pedido.pk %}" class="btn btn-outline-primary" title="Iniciar Preparacion">
+                                        <i class="bi bi-box-seam"></i>
+                                    </a>
+                                    {% elif pedido.estado == 'EN_PREPARACION' %}
+                                    <a href="{% url 'admin_pedido_cambiar_estado' pedido.pk %}" class="btn btn-outline-success" title="Marcar Listo">
+                                        <i class="bi bi-check-circle"></i>
+                                    </a>
+                                    {% elif pedido.estado == 'LISTO' %}
+                                    <a href="{% url 'admin_pedido_cambiar_estado' pedido.pk %}" class="btn btn-outline-secondary" title="Despachar">
+                                        <i class="bi bi-truck"></i>
+                                    </a>
+                                    {% elif pedido.estado == 'EN_DESPACHO' %}
+                                    <a href="{% url 'admin_pedido_cambiar_estado' pedido.pk %}" class="btn btn-outline-dark" title="Marcar Entregado">
+                                        <i class="bi bi-check2-all"></i>
+                                    </a>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-5">
+                            <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+                            <p class="text-muted mt-2">No se encontraron pedidos</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Paginación -->
+        {% if page_obj.has_other_pages %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1">Primera</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+                </li>
+                {% endif %}
+
+                <li class="page-item active">
+                    <span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+                </li>
+
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Siguiente</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Última</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

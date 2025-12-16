@@ -1,0 +1,193 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}Movimientos de Stock - Biofresco Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <h1><i class="bi bi-arrow-left-right"></i> Movimientos de Stock</h1>
+        <a href="{% url 'admin_movimiento_crear' %}" class="btn btn-bio btn-lg">
+            <i class="bi bi-plus-circle"></i> Registrar Movimiento
+        </a>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card card-admin mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label"><i class="bi bi-box-seam"></i> Producto</label>
+                <select name="producto" class="form-select">
+                    <option value="">Todos</option>
+                    {% for producto in productos %}
+                    <option value="{{ producto.id }}" {% if request.GET.producto == producto.id|stringformat:"s" %}selected{% endif %}>
+                        {{ producto.nombre }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label"><i class="bi bi-arrow-left-right"></i> Tipo</label>
+                <select name="tipo" class="form-select">
+                    <option value="">Todos</option>
+                    <option value="ENTRADA" {% if request.GET.tipo == 'ENTRADA' %}selected{% endif %}>Entrada</option>
+                    <option value="SALIDA" {% if request.GET.tipo == 'SALIDA' %}selected{% endif %}>Salida</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label"><i class="bi bi-calendar"></i> Fecha Desde</label>
+                <input type="date" name="fecha_desde" class="form-control" value="{{ request.GET.fecha_desde }}">
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label"><i class="bi bi-calendar"></i> Fecha Hasta</label>
+                <input type="date" name="fecha_hasta" class="form-control" value="{{ request.GET.fecha_hasta }}">
+            </div>
+
+            <div class="col-md-1 d-flex align-items-end">
+                <button type="submit" class="btn btn-bio w-100">
+                    <i class="bi bi-funnel"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Estadísticas Rápidas -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card card-admin border-success">
+            <div class="card-body text-center">
+                <i class="bi bi-arrow-down-circle text-success" style="font-size: 2.5rem;"></i>
+                <h3 class="text-success mt-2">{{ total_entradas }}</h3>
+                <p class="text-muted mb-0">Total Entradas</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-admin border-danger">
+            <div class="card-body text-center">
+                <i class="bi bi-arrow-up-circle text-danger" style="font-size: 2.5rem;"></i>
+                <h3 class="text-danger mt-2">{{ total_salidas }}</h3>
+                <p class="text-muted mb-0">Total Salidas</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-admin border-info">
+            <div class="card-body text-center">
+                <i class="bi bi-calendar-week text-info" style="font-size: 2.5rem;"></i>
+                <h3 class="text-info mt-2">{{ movimientos_hoy }}</h3>
+                <p class="text-muted mb-0">Movimientos Hoy</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-admin border-warning">
+            <div class="card-body text-center">
+                <i class="bi bi-calendar-month text-warning" style="font-size: 2.5rem;"></i>
+                <h3 class="text-warning mt-2">{{ movimientos_mes }}</h3>
+                <p class="text-muted mb-0">Movimientos del Mes</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lista de Movimientos -->
+<div class="card card-admin">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-admin align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Producto</th>
+                        <th>Tipo</th>
+                        <th>Cantidad</th>
+                        <th>Stock Anterior</th>
+                        <th>Stock Nuevo</th>
+                        <th>Responsable</th>
+                        <th>Notas</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for movimiento in page_obj %}
+                    <tr>
+                        <td>
+                            <small>{{ movimiento.fecha|date:"d/m/Y" }}</small><br>
+                            <small class="text-muted">{{ movimiento.fecha|date:"H:i" }}</small>
+                        </td>
+                        <td>
+                            <a href="{% url 'admin_producto_detalle' movimiento.producto.pk %}" class="text-decoration-none">
+                                <strong>{{ movimiento.producto.nombre }}</strong>
+                            </a>
+                        </td>
+                        <td>
+                            {% if movimiento.tipo == 'ENTRADA' %}
+                            <span class="badge bg-success"><i class="bi bi-arrow-down"></i> Entrada</span>
+                            {% else %}
+                            <span class="badge bg-danger"><i class="bi bi-arrow-up"></i> Salida</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <strong class="{% if movimiento.tipo == 'ENTRADA' %}text-success{% else %}text-danger{% endif %}">
+                                {% if movimiento.tipo == 'ENTRADA' %}+{% else %}-{% endif %}{{ movimiento.cantidad }} {{ movimiento.producto.get_unidad_display }}
+                            </strong>
+                        </td>
+                        <td>{{ movimiento.stock_anterior }} {{ movimiento.producto.get_unidad_display }}</td>
+                        <td>
+                            <strong>{{ movimiento.stock_nuevo }} {{ movimiento.producto.get_unidad_display }}</strong>
+                        </td>
+                        <td>
+                            <i class="bi bi-person-circle"></i> {{ movimiento.responsable.username }}
+                        </td>
+                        <td>
+                            <small>{{ movimiento.notas|default:"-"|truncatewords:8 }}</small>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-5">
+                            <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+                            <p class="text-muted mt-2">No se encontraron movimientos</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Paginación -->
+        {% if page_obj.has_other_pages %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1">Primera</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+                </li>
+                {% endif %}
+
+                <li class="page-item active">
+                    <span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+                </li>
+
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Siguiente</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Última</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

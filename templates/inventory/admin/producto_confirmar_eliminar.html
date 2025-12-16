@@ -1,0 +1,56 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}Eliminar Producto - Biofresco Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-exclamation-triangle text-danger"></i> Confirmar Eliminación</h1>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card card-admin border-danger">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-trash text-danger" style="font-size: 5rem;"></i>
+
+                <h3 class="mt-4 mb-3">¿Está seguro que desea eliminar este producto?</h3>
+
+                <div class="bg-light rounded p-4 mb-4">
+                    <div class="row">
+                        <div class="col-md-4 text-center">
+                            {% if object.get_imagen_url %}
+                            <img src="{{ object.get_imagen_url }}" alt="{{ object.nombre }}" class="img-fluid rounded shadow" style="max-height: 150px;">
+                            {% else %}
+                            <div class="bg-white rounded shadow d-flex align-items-center justify-content-center" style="height: 150px;">
+                                <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-8 text-start">
+                            <h4 class="text-success mb-3">{{ object.nombre }}</h4>
+                            <p class="mb-2"><strong><i class="bi bi-tags"></i> Categoría:</strong> {{ object.categoria.nombre|default:"Sin categoría" }}</p>
+                            <p class="mb-2"><strong><i class="bi bi-box-seam"></i> Stock:</strong> {{ object.stock_actual }} {{ object.get_unidad_display }}</p>
+                            <p class="mb-2"><strong><i class="bi bi-currency-dollar"></i> Precio:</strong> ${{ object.precio|floatformat:0 }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-danger mb-4">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>Advertencia:</strong> Esta acción no se puede deshacer. Se eliminará permanentemente el producto y todos sus datos asociados.
+                </div>
+
+                <form method="post" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-lg me-2">
+                        <i class="bi bi-trash"></i> Sí, Eliminar Producto
+                    </button>
+                    <a href="{% url 'admin_producto_detalle' object.pk %}" class="btn btn-outline-secondary btn-lg">
+                        <i class="bi bi-x-circle"></i> No, Cancelar
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

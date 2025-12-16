@@ -1,0 +1,187 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}Lotes Diarios Flash - Biofresco Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <h1><i class="bi bi-lightning-fill text-warning"></i> Lotes Diarios Flash</h1>
+        <a href="{% url 'admin_lote_diario_crear' %}" class="btn btn-warning btn-lg">
+            <i class="bi bi-plus-circle"></i> Registrar Lote
+        </a>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card card-admin mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label"><i class="bi bi-calendar"></i> Fecha</label>
+                <input type="date" name="fecha" class="form-control" value="{{ fecha_filtro }}">
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label"><i class="bi bi-box-seam"></i> Producto Flash</label>
+                <select name="producto" class="form-select">
+                    <option value="">Todos</option>
+                    {% for producto in productos_flash %}
+                    <option value="{{ producto.id }}" {% if request.GET.producto == producto.id|stringformat:"i" %}selected{% endif %}>
+                        {{ producto.nombre }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label"><i class="bi bi-check-circle"></i> Estado</label>
+                <select name="estado" class="form-select">
+                    <option value="">Todos</option>
+                    <option value="activo" {% if request.GET.estado == 'activo' %}selected{% endif %}>Activos</option>
+                    <option value="cerrado" {% if request.GET.estado == 'cerrado' %}selected{% endif %}>Cerrados</option>
+                </select>
+            </div>
+
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-warning w-100">
+                    <i class="bi bi-funnel"></i> Filtrar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Lista de Lotes -->
+<div class="card card-admin">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-admin align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Producto</th>
+                        <th>Cantidad Adquirida</th>
+                        <th>Vendido</th>
+                        <th>Disponible</th>
+                        <th>Estado</th>
+                        <th>Usuario</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for lote in page_obj %}
+                    <tr>
+                        <td>
+                            <strong>{{ lote.fecha|date:"d/m/Y" }}</strong><br>
+                            <small class="text-muted">{{ lote.fecha_creacion|date:"H:i" }}</small>
+                        </td>
+                        <td>
+                            <a href="{% url 'admin_producto_detalle' lote.producto.pk %}" class="text-decoration-none">
+                                <span class="badge bg-warning text-dark me-1">
+                                    <i class="bi bi-lightning-fill"></i>
+                                </span>
+                                <strong>{{ lote.producto.nombre }}</strong>
+                            </a>
+                        </td>
+                        <td>
+                            <strong>{{ lote.cantidad_adquirida }}</strong> {{ lote.producto.get_unidad_display }}
+                        </td>
+                        <td>
+                            <span class="text-success">
+                                <strong>{{ lote.cantidad_vendida }}</strong> {{ lote.producto.get_unidad_display }}
+                            </span>
+                            <br>
+                            <small class="text-muted">{{ lote.porcentaje_vendido|floatformat:0 }}%</small>
+                        </td>
+                        <td>
+                            {% if lote.activo %}
+                                {% if lote.cantidad_disponible > 0 %}
+                                <span class="badge bg-success fs-6">
+                                    {{ lote.cantidad_disponible }} {{ lote.producto.get_unidad_display }}
+                                </span>
+                                {% else %}
+                                <span class="badge bg-secondary">Agotado</span>
+                                {% endif %}
+                            {% else %}
+                                {% if lote.cantidad_merma > 0 %}
+                                <span class="badge bg-danger">
+                                    Merma: {{ lote.cantidad_merma }} {{ lote.producto.get_unidad_display }}
+                                </span>
+                                {% else %}
+                                <span class="badge bg-info">Todo vendido</span>
+                                {% endif %}
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if lote.activo %}
+                            <span class="badge bg-success">
+                                <i class="bi bi-circle-fill"></i> Activo
+                            </span>
+                            {% else %}
+                            <span class="badge bg-secondary">
+                                <i class="bi bi-lock-fill"></i> Cerrado
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <small><i class="bi bi-person-circle"></i> {{ lote.usuario.username|default:"-" }}</small>
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a href="{% url 'admin_lote_diario_detalle' lote.pk %}" class="btn btn-outline-warning" title="Ver Detalle">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                {% if lote.activo %}
+                                <a href="{% url 'admin_lote_diario_cerrar' lote.pk %}" class="btn btn-outline-danger" title="Cerrar Lote">
+                                    <i class="bi bi-lock"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-5">
+                            <i class="bi bi-lightning text-muted" style="font-size: 3rem;"></i>
+                            <p class="text-muted mt-2">No se encontraron lotes diarios para esta fecha</p>
+                            <a href="{% url 'admin_lote_diario_crear' %}" class="btn btn-warning">
+                                <i class="bi bi-plus-circle"></i> Registrar primer lote
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Paginacion -->
+        {% if page_obj.has_other_pages %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1&fecha={{ fecha_filtro }}">Primera</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}&fecha={{ fecha_filtro }}">Anterior</a>
+                </li>
+                {% endif %}
+
+                <li class="page-item active">
+                    <span class="page-link">Pagina {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+                </li>
+
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}&fecha={{ fecha_filtro }}">Siguiente</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}&fecha={{ fecha_filtro }}">Ultima</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

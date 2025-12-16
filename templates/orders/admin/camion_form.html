@@ -1,0 +1,118 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}{{ accion }} Camion - Biofresco Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1><i class="bi bi-truck"></i> {{ accion }} Camion</h1>
+            {% if camion %}
+            <p class="text-muted mb-0">{{ camion.patente }}{% if camion.nombre %} - {{ camion.nombre }}{% endif %}</p>
+            {% endif %}
+        </div>
+        <a href="{% url 'admin_camion_lista' %}" class="btn btn-outline-secondary btn-lg">
+            <i class="bi bi-arrow-left"></i> Volver
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card card-admin">
+            <div class="card-header bg-bio text-white">
+                <h5 class="mb-0"><i class="bi bi-{% if camion %}pencil{% else %}plus-circle{% endif %}"></i> Datos del Camion</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-card-text"></i> Patente *
+                            </label>
+                            <input type="text" name="patente" class="form-control form-control-lg"
+                                   value="{{ camion.patente|default:'' }}" required
+                                   placeholder="Ej: ABCD12" maxlength="10"
+                                   style="text-transform: uppercase;">
+                            <small class="text-muted">Patente unica del vehiculo</small>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-tag"></i> Nombre/Identificador
+                            </label>
+                            <input type="text" name="nombre" class="form-control form-control-lg"
+                                   value="{{ camion.nombre|default:'' }}"
+                                   placeholder="Ej: Camion Azul, Furgon 1">
+                            <small class="text-muted">Nombre facil de recordar</small>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-person"></i> Conductor Asignado
+                            </label>
+                            <input type="text" name="conductor" class="form-control"
+                                   value="{{ camion.conductor|default:'' }}"
+                                   placeholder="Nombre del conductor">
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-telephone"></i> Telefono Conductor
+                            </label>
+                            <input type="text" name="telefono_conductor" class="form-control"
+                                   value="{{ camion.telefono_conductor|default:'' }}"
+                                   placeholder="+56 9 1234 5678">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            <i class="bi bi-box"></i> Capacidad (kg)
+                        </label>
+                        <input type="number" name="capacidad_kg" class="form-control"
+                               value="{{ camion.capacidad_kg|default:'' }}"
+                               step="0.01" min="0" placeholder="Capacidad de carga en kilogramos">
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">
+                            <i class="bi bi-chat-text"></i> Observaciones
+                        </label>
+                        <textarea name="observaciones" class="form-control" rows="3"
+                                  placeholder="Notas adicionales sobre el vehiculo...">{{ camion.observaciones|default:'' }}</textarea>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'admin_camion_lista' %}" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-x"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-bio btn-lg">
+                            <i class="bi bi-check-circle"></i> {{ accion }} Camion
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-control, .form-select {
+        border-radius: 8px;
+        border: 2px solid #e0e0e0;
+        padding: 0.75rem;
+        transition: all 0.3s;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: var(--bio-green);
+        box-shadow: 0 0 0 0.2rem rgba(45, 80, 22, 0.15);
+    }
+</style>
+{% endblock %}

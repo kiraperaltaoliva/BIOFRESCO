@@ -1,0 +1,374 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}Pedido #{{ pedido.id }} - Biofresco Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <h1><i class="bi bi-cart"></i> Pedido #{{ pedido.id }}</h1>
+        <div>
+            {% if user.profile.rol == 'ADMIN' or user.profile.rol == 'OPERADOR' or user.profile.rol == 'DESPACHO' or user.is_superuser %}
+                {% if pedido.estado != 'ENTREGADO' and pedido.estado != 'CANCELADO' %}
+                <a href="{% url 'admin_pedido_cambiar_estado' pedido.pk %}" class="btn btn-bio btn-lg me-2">
+                    <i class="bi bi-arrow-repeat"></i> Cambiar Estado
+                </a>
+                {% endif %}
+            {% endif %}
+            <a href="{% url 'admin_pedido_lista' %}" class="btn btn-outline-secondary btn-lg">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Información del Pedido -->
+    <div class="col-md-8">
+        <!-- Estado y Fechas -->
+        <div class="card card-admin mb-4">
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-4">
+                        <h6 class="text-muted mb-2"><i class="bi bi-calendar-plus"></i> Fecha del Pedido</h6>
+                        <h5>{{ pedido.fecha_pedido|date:"d/m/Y H:i" }}</h5>
+                    </div>
+                    <div class="col-md-4">
+                        <h6 class="text-muted mb-2"><i class="bi bi-tag"></i> Estado Actual</h6>
+                        {% if pedido.estado == 'RECIBIDO' %}
+                        <h5><span class="badge bg-warning text-dark fs-6"><i class="bi bi-inbox"></i> Recibido</span></h5>
+                        {% elif pedido.estado == 'APROBADO' %}
+                        <h5><span class="badge bg-info fs-6"><i class="bi bi-check-lg"></i> Aprobado</span></h5>
+                        {% elif pedido.estado == 'EN_PREPARACION' %}
+                        <h5><span class="badge bg-primary fs-6"><i class="bi bi-box-seam"></i> En Preparacion</span></h5>
+                        {% elif pedido.estado == 'LISTO' %}
+                        <h5><span class="badge bg-success fs-6"><i class="bi bi-check-circle"></i> Listo</span></h5>
+                        {% elif pedido.estado == 'EN_DESPACHO' %}
+                        <h5><span class="badge bg-secondary fs-6"><i class="bi bi-truck"></i> En Despacho</span></h5>
+                        {% elif pedido.estado == 'ENTREGADO' %}
+                        <h5><span class="badge bg-dark fs-6"><i class="bi bi-check2-all"></i> Entregado</span></h5>
+                        {% elif pedido.estado == 'CANCELADO' %}
+                        <h5><span class="badge bg-danger fs-6"><i class="bi bi-x-circle"></i> Cancelado</span></h5>
+                        {% else %}
+                        <h5><span class="badge bg-light text-dark fs-6">{{ pedido.get_estado_display }}</span></h5>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-4">
+                        <h6 class="text-muted mb-2"><i class="bi bi-truck"></i> Fecha de Entrega</h6>
+                        <h5>
+                            {% if pedido.fecha_entrega %}
+                            {{ pedido.fecha_entrega|date:"d/m/Y H:i" }}
+                            {% else %}
+                            <span class="text-muted">Sin definir</span>
+                            {% endif %}
+                        </h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Información del Cliente -->
+        <div class="card card-admin mb-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-person-circle"></i> Información del Cliente</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-muted mb-2">Cliente</h6>
+                        <h5 class="text-success">
+                            <a href="{% url 'admin_cliente_detalle' pedido.cliente.pk %}" class="text-decoration-none">
+                                {{ pedido.cliente.nombre_empresa}}
+                            </a>
+                        </h5>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted mb-2">RUT</h6>
+                        <p>{{ pedido.cliente.rut }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted mb-2">Teléfono</h6>
+                        <p><a href="tel:{{ pedido.cliente.telefono }}">{{ pedido.cliente.telefono }}</a></p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted mb-2">Email</h6>
+                        <p>
+                            {% if pedido.cliente.email %}
+                            <a href="mailto:{{ pedido.cliente.email }}">{{ pedido.cliente.email }}</a>
+                            {% else %}
+                            <span class="text-muted">No especificado</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-12">
+                        <h6 class="text-muted mb-2">Dirección de Entrega</h6>
+                        <p><i class="bi bi-geo-alt"></i> {{ pedido.cliente.direccion|default:"No especificada" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Productos del Pedido -->
+        <div class="card card-admin mb-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-box-seam"></i> Productos del Pedido</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover table-admin align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Producto</th>
+                                <th>Precio Unit.</th>
+                                <th>Cantidad</th>
+                                <th class="text-end">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in pedido.detalles.all %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'admin_producto_detalle' item.producto.pk %}" class="text-decoration-none">
+                                        <strong>{{ item.producto.nombre }}</strong>
+                                    </a>
+                                    <br>
+                                    <small class="text-muted">{{ item.producto.categoria.nombre|default:"Sin categoría" }}</small>
+                                </td>
+                                <td>${{ item.precio_unitario|floatformat:0 }} / {{ item.producto.get_unidad_display }}</td>
+                                <td><strong>{{ item.cantidad }} {{ item.producto.get_unidad_display }}</strong></td>
+                                <td class="text-end">
+                                    <strong class="text-success">${{ item.subtotal|floatformat:0 }}</strong>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr>
+                                <td colspan="3" class="text-end"><strong>TOTAL:</strong></td>
+                                <td class="text-end">
+                                    <h4 class="text-success mb-0">${{ pedido.total|floatformat:0 }}</h4>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notas -->
+        {% if pedido.notas %}
+        <div class="card card-admin">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-card-text"></i> Notas del Pedido</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-0">{{ pedido.notas }}</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-md-4">
+        <!-- Resumen -->
+        <div class="card card-admin mb-4">
+            <div class="card-header bg-light">
+                <h6 class="mb-0"><i class="bi bi-calculator"></i> Resumen del Pedido</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Total Productos:</span>
+                    <strong>{{ pedido.detalles.count }}</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Cantidad Total:</span>
+                    <strong>{{ total_cantidad }}</strong>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between">
+                    <h5>TOTAL:</h5>
+                    <h4 class="text-success mb-0">${{ pedido.total|floatformat:0 }}</h4>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timeline de Estados -->
+        <div class="card card-admin mb-4">
+            <div class="card-header bg-light">
+                <h6 class="mb-0"><i class="bi bi-clock-history"></i> Historial de Estados</h6>
+            </div>
+            <div class="card-body">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <i class="bi bi-circle-fill text-warning"></i>
+                        <strong>Recibido</strong>
+                        <br><small class="text-muted">{{ pedido.fecha_pedido|date:"d/m/Y H:i" }}</small>
+                    </div>
+                    {% if pedido.estado in 'APROBADO,EN_PREPARACION,LISTO,EN_DESPACHO,ENTREGADO' %}
+                    <div class="timeline-item">
+                        <i class="bi bi-circle-fill text-info"></i>
+                        <strong>Aprobado</strong>
+                        <br><small class="text-muted">{{ pedido.fecha_aprobacion|date:"d/m/Y H:i"|default:"-" }}</small>
+                    </div>
+                    {% endif %}
+                    {% if pedido.estado in 'EN_PREPARACION,LISTO,EN_DESPACHO,ENTREGADO' %}
+                    <div class="timeline-item">
+                        <i class="bi bi-circle-fill text-primary"></i>
+                        <strong>En Preparacion</strong>
+                        <br><small class="text-muted">{{ pedido.fecha_inicio_preparacion|date:"d/m/Y H:i"|default:"-" }}</small>
+                    </div>
+                    {% endif %}
+                    {% if pedido.estado in 'LISTO,EN_DESPACHO,ENTREGADO' %}
+                    <div class="timeline-item">
+                        <i class="bi bi-circle-fill text-success"></i>
+                        <strong>Listo</strong>
+                        <br><small class="text-muted">{{ pedido.fecha_listo|date:"d/m/Y H:i"|default:"-" }}</small>
+                    </div>
+                    {% endif %}
+                    {% if pedido.estado in 'EN_DESPACHO,ENTREGADO' %}
+                    <div class="timeline-item">
+                        <i class="bi bi-circle-fill text-secondary"></i>
+                        <strong>En Despacho</strong>
+                        <br><small class="text-muted">{{ pedido.fecha_despacho|date:"d/m/Y H:i"|default:"-" }}</small>
+                        {% if pedido.camion %}
+                        <br><small class="text-muted"><i class="bi bi-truck"></i> {{ pedido.camion }}</small>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    {% if pedido.estado == 'ENTREGADO' %}
+                    <div class="timeline-item">
+                        <i class="bi bi-circle-fill text-dark"></i>
+                        <strong>Entregado</strong>
+                        <br><small class="text-muted">{{ pedido.fecha_entrega_real|date:"d/m/Y H:i"|default:"-" }}</small>
+                    </div>
+                    {% endif %}
+                    {% if pedido.estado == 'CANCELADO' %}
+                    <div class="timeline-item">
+                        <i class="bi bi-circle-fill text-danger"></i>
+                        <strong>Cancelado</strong>
+                        {% if pedido.motivo_rechazo %}
+                        <br><small class="text-danger">{{ pedido.motivo_rechazo }}</small>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Acciones -->
+        <div class="card card-admin">
+            <div class="card-body">
+                {% comment %} OPERADOR/ADMIN: Aprobar pedidos recibidos {% endcomment %}
+                {% if user.profile.rol == 'ADMIN' or user.profile.rol == 'OPERADOR' or user.is_superuser %}
+                    {% if pedido.estado == 'RECIBIDO' %}
+                    <a href="{% url 'admin_pedido_confirmar' pedido.pk %}" class="btn btn-success w-100 btn-lg mb-2">
+                        <i class="bi bi-check-lg"></i> Aprobar Pedido
+                    </a>
+                    {% endif %}
+                {% endif %}
+
+                {% comment %} DESPACHO/ADMIN: Acciones de preparacion y despacho {% endcomment %}
+                {% if user.profile.rol == 'DESPACHO' or user.profile.rol == 'ADMIN' or user.is_superuser %}
+                    {% if pedido.estado == 'APROBADO' %}
+                    <a href="{% url 'admin_pedido_cambiar_estado' pedido.pk %}" class="btn btn-primary w-100 btn-lg mb-2">
+                        <i class="bi bi-box-seam"></i> Iniciar Preparacion
+                    </a>
+                    {% endif %}
+
+                    {% if pedido.estado == 'EN_PREPARACION' %}
+                    <a href="{% url 'admin_pedido_cambiar_estado' pedido.pk %}" class="btn btn-success w-100 btn-lg mb-2">
+                        <i class="bi bi-check-circle"></i> Marcar Listo
+                    </a>
+                    {% endif %}
+
+                    {% if pedido.estado == 'LISTO' %}
+                    <a href="{% url 'admin_pedido_cambiar_estado' pedido.pk %}" class="btn btn-secondary w-100 btn-lg mb-2">
+                        <i class="bi bi-truck"></i> Asignar Camion y Despachar
+                    </a>
+                    {% endif %}
+
+                    {% if pedido.estado == 'EN_DESPACHO' %}
+                    <a href="{% url 'admin_pedido_cambiar_estado' pedido.pk %}" class="btn btn-dark w-100 btn-lg mb-2">
+                        <i class="bi bi-check2-all"></i> Marcar Entregado
+                    </a>
+                    {% endif %}
+                {% endif %}
+
+                <a href="javascript:window.print()" class="btn btn-outline-secondary w-100 mb-2">
+                    <i class="bi bi-printer"></i> Imprimir
+                </a>
+
+                {% comment %} Solo OPERADOR y ADMIN pueden cancelar {% endcomment %}
+                {% if user.profile.rol == 'ADMIN' or user.profile.rol == 'OPERADOR' or user.is_superuser %}
+                    {% if pedido.estado != 'ENTREGADO' and pedido.estado != 'CANCELADO' %}
+                    <hr>
+                    <p class="text-danger text-center mb-2">
+                        <i class="bi bi-exclamation-triangle"></i> Accion permanente
+                    </p>
+                    <button class="btn btn-outline-danger w-100" data-bs-toggle="modal" data-bs-target="#modalCancelar">
+                        <i class="bi bi-x-circle"></i> Cancelar Pedido
+                    </button>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+
+        {% comment %} Modal para cancelar pedido {% endcomment %}
+        {% if pedido.estado != 'ENTREGADO' and pedido.estado != 'CANCELADO' %}
+        <div class="modal fade" id="modalCancelar" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header bg-danger text-white">
+                        <h5 class="modal-title"><i class="bi bi-exclamation-triangle"></i> Cancelar Pedido</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form method="post" action="{% url 'admin_pedido_cancelar' pedido.pk %}">
+                        {% csrf_token %}
+                        <div class="modal-body">
+                            <p>Esta seguro que desea cancelar el pedido <strong>#{{ pedido.numero_pedido }}</strong>?</p>
+                            <p class="text-muted small">Si el pedido ya fue aprobado, el stock sera devuelto automaticamente.</p>
+                            <div class="mb-3">
+                                <label class="form-label">Motivo de cancelacion</label>
+                                <textarea name="motivo" class="form-control" rows="3" placeholder="Ingrese el motivo..."></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-x-circle"></i> Confirmar Cancelacion
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .timeline {
+        position: relative;
+        padding-left: 30px;
+    }
+    .timeline-item {
+        position: relative;
+        padding-bottom: 20px;
+        border-left: 2px solid #e0e0e0;
+        padding-left: 20px;
+    }
+    .timeline-item:last-child {
+        border-left: none;
+        padding-bottom: 0;
+    }
+    .timeline-item i {
+        position: absolute;
+        left: -9px;
+        background: white;
+    }
+    @media print {
+        .btn, .sidebar, .navbar-admin, .page-header .btn {
+            display: none !important;
+        }
+    }
+</style>
+{% endblock %}

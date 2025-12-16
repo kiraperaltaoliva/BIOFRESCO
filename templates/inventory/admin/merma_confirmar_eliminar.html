@@ -1,0 +1,84 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}Eliminar Merma - Biofresco Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-trash"></i> Eliminar Merma</h1>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card card-admin border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Confirmar Eliminación</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>Atención:</strong> Al eliminar esta merma, se restaurará el stock del producto.
+                </div>
+
+                <h5 class="mb-3">¿Está seguro que desea eliminar esta merma?</h5>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p><strong>Producto:</strong><br>{{ merma.producto.nombre }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Cantidad:</strong><br>
+                            <span class="text-danger">{{ merma.cantidad }} {{ merma.producto.get_unidad_display }}</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p><strong>Motivo:</strong><br>
+                            <span class="badge bg-warning text-dark">{{ merma.get_motivo_display }}</span>
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Costo Pérdida:</strong><br>
+                            <span class="text-danger">${{ merma.costo_perdida|floatformat:0 }}</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p><strong>Fecha:</strong><br>{{ merma.fecha|date:"d/m/Y H:i" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Registrado por:</strong><br>{{ merma.usuario.username|default:"-" }}</p>
+                    </div>
+                </div>
+
+                {% if merma.descripcion %}
+                <div class="mb-3">
+                    <p><strong>Descripción:</strong><br>{{ merma.descripcion }}</p>
+                </div>
+                {% endif %}
+
+                <div class="alert alert-info">
+                    <i class="bi bi-arrow-up-circle"></i>
+                    <strong>Se restaurará:</strong> {{ merma.cantidad }} {{ merma.producto.get_unidad_display }}
+                    al stock actual ({{ merma.producto.stock_actual }} → {{ merma.producto.stock_actual|add:merma.cantidad }})
+                </div>
+
+                <form method="post" class="mt-4">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'admin_merma_lista' %}" class="btn btn-secondary btn-lg">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            <i class="bi bi-trash"></i> Sí, Eliminar Merma
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

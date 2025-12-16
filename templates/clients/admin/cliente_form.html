@@ -1,0 +1,326 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}{% if form.instance.pk %}Editar{% else %}Crear{% endif %} Cliente - Biofresco Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <h1>
+            <i class="bi bi-people"></i>
+            {% if form.instance.pk %}Editar Cliente{% else %}Nuevo Cliente{% endif %}
+        </h1>
+        <a href="{% url 'admin_cliente_lista' %}" class="btn btn-outline-secondary btn-lg">
+            <i class="bi bi-arrow-left"></i> Cancelar
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <form method="post" id="clienteForm">
+            {% csrf_token %}
+
+            <!-- Informacion Basica -->
+            <div class="card card-admin mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-person"></i> Informacion Basica</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.tipo_cliente.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-tag"></i> Tipo de Cliente *
+                            </label>
+                            {{ form.tipo_cliente }}
+                            {% if form.tipo_cliente.errors %}
+                                <div class="text-danger small mt-1">{{ form.tipo_cliente.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.rut.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-credit-card"></i> RUT *
+                            </label>
+                            {{ form.rut }}
+                            {% if form.rut.errors %}
+                                <div class="text-danger small mt-1">{{ form.rut.errors }}</div>
+                            {% endif %}
+                            <small class="text-muted">Formato: 12.345.678-9</small>
+                        </div>
+
+                        <div class="col-md-12 mb-3">
+                            <label for="{{ form.nombre_empresa.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-building"></i> Nombre de Empresa
+                                <span class="badge bg-secondary">Opcional</span>
+                            </label>
+                            {{ form.nombre_empresa }}
+                            {% if form.nombre_empresa.errors %}
+                                <div class="text-danger small mt-1">{{ form.nombre_empresa.errors }}</div>
+                            {% endif %}
+                            <small class="text-muted">Solo requerido para clientes empresariales (HORECA, Retail, etc.)</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Datos de Contacto -->
+            <div class="card card-admin mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-telephone"></i> Datos de Contacto</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.nombre_contacto.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-person-badge"></i> Nombre de Contacto *
+                            </label>
+                            {{ form.nombre_contacto }}
+                            {% if form.nombre_contacto.errors %}
+                                <div class="text-danger small mt-1">{{ form.nombre_contacto.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.telefono.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-phone"></i> Telefono *
+                            </label>
+                            {{ form.telefono }}
+                            {% if form.telefono.errors %}
+                                <div class="text-danger small mt-1">{{ form.telefono.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-12 mb-3">
+                            <label for="{{ form.email.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-envelope"></i> Email *
+                            </label>
+                            {{ form.email }}
+                            {% if form.email.errors %}
+                                <div class="text-danger small mt-1">{{ form.email.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Direccion -->
+            <div class="card card-admin mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-geo-alt"></i> Direccion de Entrega</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <label for="{{ form.direccion.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-house"></i> Direccion *
+                            </label>
+                            {{ form.direccion }}
+                            {% if form.direccion.errors %}
+                                <div class="text-danger small mt-1">{{ form.direccion.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.ciudad.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-geo"></i> Ciudad *
+                            </label>
+                            {{ form.ciudad }}
+                            {% if form.ciudad.errors %}
+                                <div class="text-danger small mt-1">{{ form.ciudad.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.region.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-map"></i> Region *
+                            </label>
+                            {{ form.region }}
+                            {% if form.region.errors %}
+                                <div class="text-danger small mt-1">{{ form.region.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Configuracion Especial (colapsable) -->
+            <div class="card card-admin mb-4">
+                <div class="card-header bg-light" data-bs-toggle="collapse" data-bs-target="#configEspecial" style="cursor: pointer;">
+                    <h5 class="mb-0">
+                        <i class="bi bi-gear"></i> Configuracion Especial
+                        <i class="bi bi-chevron-down float-end"></i>
+                    </h5>
+                </div>
+                <div id="configEspecial" class="collapse {% if form.instance.pk %}show{% endif %}">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="{{ form.requerimientos_especiales.id_for_label }}" class="form-label fw-bold">
+                                    <i class="bi bi-list-check"></i> Requerimientos Especiales
+                                </label>
+                                {{ form.requerimientos_especiales }}
+                                <small class="text-muted">Requisitos de empaque, etiquetas, horarios, etc.</small>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.formato_caja.id_for_label }}" class="form-label fw-bold">
+                                    <i class="bi bi-box"></i> Formato de Caja
+                                </label>
+                                {{ form.formato_caja }}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.formato_etiqueta.id_for_label }}" class="form-label fw-bold">
+                                    <i class="bi bi-tag"></i> Formato de Etiqueta
+                                </label>
+                                {{ form.formato_etiqueta }}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.frecuencia_pedidos.id_for_label }}" class="form-label fw-bold">
+                                    <i class="bi bi-calendar-week"></i> Frecuencia de Pedidos
+                                </label>
+                                {{ form.frecuencia_pedidos }}
+                                <small class="text-muted">Ej: Diario, 3 veces por semana</small>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check form-switch mt-4">
+                                    {{ form.permite_entregas_flash }}
+                                    <label class="form-check-label fw-bold" for="{{ form.permite_entregas_flash.id_for_label }}">
+                                        <i class="bi bi-lightning"></i> Permite Entregas Flash
+                                    </label>
+                                </div>
+                                <small class="text-muted">Cliente con prioridad para entregas urgentes</small>
+                            </div>
+
+                            {% if form.instance.pk %}
+                            <div class="col-md-12">
+                                <hr>
+                                <div class="form-check form-switch">
+                                    {{ form.activo }}
+                                    <label class="form-check-label fw-bold" for="{{ form.activo.id_for_label }}">
+                                        <i class="bi bi-toggle-on"></i> Cliente Activo
+                                    </label>
+                                </div>
+                                <small class="text-muted">Los clientes inactivos no pueden realizar pedidos</small>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        {% if form.instance.pk and form.instance.pedidos.exists %}
+        <!-- Pedidos Recientes -->
+        <div class="card card-admin">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-cart"></i> Pedidos Recientes</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    {% for pedido in form.instance.pedidos.all|slice:":5" %}
+                    <a href="{% url 'admin_pedido_detalle' pedido.pk %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>{{ pedido.numero_pedido }}</strong> - {{ pedido.fecha_pedido|date:"d/m/Y" }}
+                                <br>
+                                <small class="text-muted">
+                                    Total: ${{ pedido.total|floatformat:0 }}
+                                </small>
+                            </div>
+                            <span class="badge {% if pedido.estado == 'ENTREGADO' %}bg-dark{% elif pedido.estado == 'CANCELADO' %}bg-danger{% else %}bg-info{% endif %}">
+                                {{ pedido.get_estado_display }}
+                            </span>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-md-4">
+        <div class="card card-admin mb-4">
+            <div class="card-body">
+                <h5 class="mb-3"><i class="bi bi-info-circle"></i> Informacion</h5>
+                <p class="text-muted small mb-3">
+                    Complete la informacion del cliente. Los campos marcados con (*) son obligatorios.
+                </p>
+                <div class="alert alert-light small">
+                    <i class="bi bi-lightbulb"></i>
+                    <strong>Tip:</strong> Para clientes particulares (familias), el nombre de empresa es opcional.
+                </div>
+
+                {% if form.instance.pk %}
+                <div class="alert alert-info small">
+                    <i class="bi bi-calendar"></i>
+                    <strong>Registrado:</strong> {{ form.instance.fecha_registro|date:"d/m/Y H:i" }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card card-admin">
+            <div class="card-body">
+                <button type="submit" form="clienteForm" class="btn btn-bio w-100 btn-lg mb-2">
+                    <i class="bi bi-check-circle"></i>
+                    {% if form.instance.pk %}Actualizar{% else %}Crear{% endif %} Cliente
+                </button>
+                <a href="{% url 'admin_cliente_lista' %}" class="btn btn-outline-secondary w-100">
+                    <i class="bi bi-x-circle"></i> Cancelar
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-control, .form-select {
+        border-radius: 8px;
+        border: 2px solid #e0e0e0;
+        padding: 0.75rem;
+        transition: all 0.3s;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: var(--bio-green);
+        box-shadow: 0 0 0 0.2rem rgba(45, 80, 22, 0.15);
+    }
+    textarea.form-control {
+        min-height: 100px;
+    }
+    .form-check-input:checked {
+        background-color: var(--bio-green);
+        border-color: var(--bio-green);
+    }
+</style>
+
+{% block extra_js %}
+<script>
+    // Formateo automatico del RUT
+    const rutInput = document.querySelector('input[name="rut"]');
+    if (rutInput) {
+        rutInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/[^\dkK]/g, '');
+            if (value.length > 1) {
+                // Agregar puntos y guion
+                let formatted = '';
+                let rutPart = value.slice(0, -1);
+                let dv = value.slice(-1);
+
+                // Agregar puntos cada 3 digitos
+                while (rutPart.length > 3) {
+                    formatted = '.' + rutPart.slice(-3) + formatted;
+                    rutPart = rutPart.slice(0, -3);
+                }
+                formatted = rutPart + formatted + '-' + dv;
+                e.target.value = formatted;
+            }
+        });
+    }
+</script>
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,203 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}{{ producto.nombre }} - Biofresco Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <h1><i class="bi bi-box-seam"></i> {{ producto.nombre }}</h1>
+        <div>
+            <a href="{% url 'admin_producto_editar' producto.pk %}" class="btn btn-bio btn-lg me-2">
+                <i class="bi bi-pencil"></i> Editar
+            </a>
+            <a href="{% url 'admin_producto_lista' %}" class="btn btn-outline-secondary btn-lg">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Información Principal -->
+    <div class="col-md-8">
+        <div class="card card-admin mb-4">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 text-center">
+                        {% if producto.get_imagen_url %}
+                        <img src="{{ producto.get_imagen_url }}" alt="{{ producto.nombre }}" class="img-fluid rounded shadow" style="max-height: 300px;">
+                        {% else %}
+                        <div class="bg-light rounded shadow d-flex align-items-center justify-content-center" style="height: 300px;">
+                            <i class="bi bi-image text-muted" style="font-size: 5rem;"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-8">
+                        <h3 class="text-success mb-3">{{ producto.nombre }}</h3>
+
+                        <div class="mb-3">
+                            <h5><i class="bi bi-card-text"></i> Descripción</h5>
+                            <p class="text-muted">{{ producto.descripcion|default:"Sin descripción" }}</p>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <h6><i class="bi bi-tags"></i> Categoría</h6>
+                                {% if producto.categoria %}
+                                <span class="badge bg-info fs-6">{{ producto.categoria.nombre }}</span>
+                                {% else %}
+                                <span class="text-muted">Sin categoría</span>
+                                {% endif %}
+                            </div>
+                            <div class="col-6">
+                                <h6><i class="bi bi-sun"></i> Temporada</h6>
+                                <span class="badge {% if producto.temporada == 'VERANO' %}bg-warning text-dark{% else %}bg-secondary{% endif %} fs-6">
+                                    {{ producto.get_temporada_display }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <h6><i class="bi bi-rulers"></i> Unidad</h6>
+                                <p class="fs-5 mb-0">{{ producto.get_unidad_display }}</p>
+                            </div>
+                            <div class="col-6">
+                                <h6><i class="bi bi-toggle-on"></i> Estado</h6>
+                                {% if producto.activo %}
+                                <span class="badge bg-success fs-6"><i class="bi bi-check-circle"></i> Activo</span>
+                                {% else %}
+                                <span class="badge bg-secondary fs-6"><i class="bi bi-x-circle"></i> Inactivo</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Últimos Movimientos -->
+        <div class="card card-admin">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-arrow-left-right"></i> Últimos Movimientos</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover table-admin align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Tipo</th>
+                                <th>Cantidad</th>
+                                <th>Responsable</th>
+                                <th>Notas</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for movimiento in ultimos_movimientos %}
+                            <tr>
+                                <td>{{ movimiento.fecha|date:"d/m/Y H:i" }}</td>
+                                <td>
+                                    {% if movimiento.tipo == 'ENTRADA' %}
+                                    <span class="badge bg-success"><i class="bi bi-arrow-down"></i> Entrada</span>
+                                    {% else %}
+                                    <span class="badge bg-danger"><i class="bi bi-arrow-up"></i> Salida</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <strong>{{ movimiento.cantidad }} {{ producto.get_unidad_display }}</strong>
+                                </td>
+                                <td>{{ movimiento.responsable.username }}</td>
+                                <td>{{ movimiento.notas|default:"-" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">
+                                    <i class="bi bi-inbox" style="font-size: 2rem;"></i>
+                                    <p class="mb-0">No hay movimientos registrados</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar de Estadísticas -->
+    <div class="col-md-4">
+        <!-- Stock -->
+        <div class="card card-admin mb-4">
+            <div class="card-body text-center">
+                <i class="bi bi-box-seam text-success" style="font-size: 3rem;"></i>
+                <h2 class="mt-3 mb-0 {% if producto.stock_bajo %}text-danger{% else %}text-success{% endif %}">
+                    {{ producto.stock_actual }}
+                </h2>
+                <p class="text-muted mb-2">{{ producto.get_unidad_display }} en Stock</p>
+                <small class="text-muted">Mínimo: {{ producto.stock_minimo }} {{ producto.get_unidad_display }}</small>
+                {% if producto.stock_bajo %}
+                <div class="alert alert-warning mt-3 mb-0">
+                    <i class="bi bi-exclamation-triangle"></i> Stock Bajo
+                </div>
+                {% endif %}
+
+                <!-- Boton de Ajustar Stock (Bodeguero/Admin) -->
+                {% if user.profile.rol == 'BODEGUERO' or user.profile.rol == 'ADMIN' or user.is_superuser %}
+                <hr class="my-3">
+                <a href="{% url 'admin_ajustar_stock' producto.pk %}" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-sliders"></i> Ajustar Stock + Merma
+                </a>
+                <small class="text-muted d-block mt-2">Verificar inventario y registrar merma si aplica</small>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Precio -->
+        <div class="card card-admin mb-4">
+            <div class="card-body text-center">
+                <i class="bi bi-currency-dollar text-success" style="font-size: 3rem;"></i>
+                <h2 class="mt-3 mb-0 text-success">${{ producto.precio|floatformat:0 }}</h2>
+                <p class="text-muted mb-0">Precio por {{ producto.get_unidad_display }}</p>
+            </div>
+        </div>
+
+        <!-- Fecha de Vencimiento -->
+        {% if producto.fecha_vencimiento %}
+        <div class="card card-admin mb-4">
+            <div class="card-body text-center">
+                <i class="bi bi-calendar-event text-warning" style="font-size: 3rem;"></i>
+                <h5 class="mt-3 mb-0">Vencimiento</h5>
+                <p class="mb-2">{{ producto.fecha_vencimiento|date:"d/m/Y" }}</p>
+                {% if producto.proximo_a_vencer %}
+                <div class="alert alert-danger mb-0">
+                    <i class="bi bi-calendar-x"></i> Próximo a Vencer
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Proveedor -->
+        {% if producto.proveedor %}
+        <div class="card card-admin mb-4">
+            <div class="card-body">
+                <h6><i class="bi bi-truck"></i> Proveedor</h6>
+                <h5 class="text-success mb-2">{{ producto.proveedor.nombre }}</h5>
+                <p class="mb-1 small"><i class="bi bi-telephone"></i> {{ producto.proveedor.telefono }}</p>
+                <p class="mb-0 small"><i class="bi bi-envelope"></i> {{ producto.proveedor.email }}</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Acciones -->
+        <div class="card card-admin border-danger">
+            <div class="card-body text-center">
+                <a href="{% url 'admin_producto_eliminar' producto.pk %}" class="btn btn-danger w-100 btn-lg">
+                    <i class="bi bi-trash"></i> Eliminar Producto
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

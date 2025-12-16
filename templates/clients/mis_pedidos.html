@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Mis Pedidos - Biofresco{% endblock %}
+
+{% block content %}
+<h2 class="text-success mb-4">
+    <i class="bi bi-box-seam"></i> Mis Pedidos
+</h2>
+
+{% if pedidos %}
+<div class="row">
+    {% for pedido in pedidos %}
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header {% if pedido.estado == 'CONFIRMADO' %}bg-success{% elif pedido.estado == 'PENDIENTE' %}bg-warning{% elif pedido.estado == 'ENTREGADO' %}bg-primary{% else %}bg-secondary{% endif %} text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Pedido {{ pedido.numero_pedido }}</h5>
+                    <span class="badge bg-light text-dark">{{ pedido.get_estado_display }}</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <p class="mb-1"><strong>Fecha:</strong> {{ pedido.fecha_pedido|date:"d/m/Y H:i" }}</p>
+                <p class="mb-1"><strong>Tipo:</strong> {{ pedido.get_tipo_entrega_display }}</p>
+                <p class="mb-1"><strong>Total productos:</strong> {{ pedido.total_productos }}</p>
+                <p class="mb-1"><strong>Total:</strong> <span class="text-success h5">${{ pedido.total|floatformat:0 }}</span></p>
+
+                {% if pedido.observaciones %}
+                <hr>
+                <p class="mb-0"><strong>Observaciones:</strong></p>
+                <p class="small text-muted">{{ pedido.observaciones }}</p>
+                {% endif %}
+
+                <hr>
+                <p class="mb-1"><strong>Productos:</strong></p>
+                <ul class="list-unstyled">
+                    {% for detalle in pedido.detalles.all %}
+                    <li class="small">
+                        - {{ detalle.producto.nombre }}: {{ detalle.cantidad }} {{ detalle.producto.get_unidad_display }} x ${{ detalle.precio_unitario|floatformat:0 }}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">
+    <i class="bi bi-info-circle"></i> No tienes pedidos realizados aún.
+    <a href="{% url 'tienda' %}" class="alert-link">Comienza a comprar</a>
+</div>
+{% endif %}
+{% endblock %}

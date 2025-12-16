@@ -1,0 +1,192 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}Registrar Movimiento - Biofresco Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <h1><i class="bi bi-arrow-left-right"></i> Registrar Movimiento de Stock</h1>
+        <a href="{% url 'admin_movimiento_lista' %}" class="btn btn-outline-secondary btn-lg">
+            <i class="bi bi-arrow-left"></i> Cancelar
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card card-admin">
+            <div class="card-body">
+                <form method="post" id="movimientoForm">
+                    {% csrf_token %}
+
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i>
+                        <strong>Importante:</strong> Los movimientos de entrada aumentan el stock, mientras que las salidas lo disminuyen.
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.producto.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-box-seam"></i> Producto *
+                            </label>
+                            {{ form.producto }}
+                            {% if form.producto.errors %}
+                                <div class="text-danger small mt-1">{{ form.producto.errors }}</div>
+                            {% endif %}
+                            <small class="text-muted" id="stock-info"></small>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.tipo.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-arrow-left-right"></i> Tipo de Movimiento *
+                            </label>
+                            {{ form.tipo }}
+                            {% if form.tipo.errors %}
+                                <div class="text-danger small mt-1">{{ form.tipo.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.cantidad.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-hash"></i> Cantidad *
+                            </label>
+                            {{ form.cantidad }}
+                            {% if form.cantidad.errors %}
+                                <div class="text-danger small mt-1">{{ form.cantidad.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.fecha.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-calendar-event"></i> Fecha *
+                            </label>
+                            {{ form.fecha }}
+                            {% if form.fecha.errors %}
+                                <div class="text-danger small mt-1">{{ form.fecha.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-12 mb-3">
+                            <label for="{{ form.notas.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-card-text"></i> Notas
+                            </label>
+                            {{ form.notas }}
+                            {% if form.notas.errors %}
+                                <div class="text-danger small mt-1">{{ form.notas.errors }}</div>
+                            {% endif %}
+                            <small class="text-muted">Describa el motivo del movimiento (compra, venta, devolución, etc.)</small>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Resumen del movimiento -->
+                    <div class="card bg-light mb-4" id="resumen-movimiento" style="display: none;">
+                        <div class="card-body">
+                            <h5 class="mb-3"><i class="bi bi-calculator"></i> Resumen del Movimiento</h5>
+                            <div class="row">
+                                <div class="col-md-4 text-center">
+                                    <p class="text-muted mb-1">Stock Actual</p>
+                                    <h4 id="stock-actual">-</h4>
+                                </div>
+                                <div class="col-md-4 text-center">
+                                    <p class="text-muted mb-1">Movimiento</p>
+                                    <h4 id="movimiento-cantidad">-</h4>
+                                </div>
+                                <div class="col-md-4 text-center">
+                                    <p class="text-muted mb-1">Stock Final</p>
+                                    <h4 id="stock-final" class="text-success">-</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-bio btn-lg flex-fill">
+                            <i class="bi bi-check-circle"></i> Registrar Movimiento
+                        </button>
+                        <a href="{% url 'admin_movimiento_lista' %}" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-control, .form-select {
+        border-radius: 8px;
+        border: 2px solid #e0e0e0;
+        padding: 0.75rem;
+        transition: all 0.3s;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: var(--bio-green);
+        box-shadow: 0 0 0 0.2rem rgba(45, 80, 22, 0.15);
+    }
+    textarea.form-control {
+        min-height: 120px;
+    }
+</style>
+
+{% block extra_js %}
+<script>
+    // Calcular stock resultante
+    const productoSelect = document.querySelector('select[name="producto"]');
+    const tipoSelect = document.querySelector('select[name="tipo"]');
+    const cantidadInput = document.querySelector('input[name="cantidad"]');
+    const resumenDiv = document.getElementById('resumen-movimiento');
+
+    let stockProductos = {};
+
+    // Cargar stocks de productos (esto debería venir del backend)
+    {% for producto in productos %}
+    stockProductos[{{ producto.id }}] = {
+        stock: {{ producto.stock_actual }},
+        unidad: '{{ producto.get_unidad_display }}'
+    };
+    {% endfor %}
+
+    function actualizarResumen() {
+        const productoId = productoSelect.value;
+        const tipo = tipoSelect.value;
+        const cantidad = parseFloat(cantidadInput.value) || 0;
+
+        if (productoId && tipo && cantidad > 0) {
+            const producto = stockProductos[productoId];
+            if (producto) {
+                const stockActual = producto.stock;
+                const stockFinal = tipo === 'ENTRADA' ? stockActual + cantidad : stockActual - cantidad;
+
+                document.getElementById('stock-actual').textContent = stockActual + ' ' + producto.unidad;
+                document.getElementById('movimiento-cantidad').textContent = (tipo === 'ENTRADA' ? '+' : '-') + cantidad + ' ' + producto.unidad;
+                document.getElementById('stock-final').textContent = stockFinal + ' ' + producto.unidad;
+                document.getElementById('stock-final').className = stockFinal < 0 ? 'text-danger' : 'text-success';
+
+                resumenDiv.style.display = 'block';
+            }
+        } else {
+            resumenDiv.style.display = 'none';
+        }
+    }
+
+    productoSelect.addEventListener('change', actualizarResumen);
+    tipoSelect.addEventListener('change', actualizarResumen);
+    cantidadInput.addEventListener('input', actualizarResumen);
+
+    // Mostrar stock del producto seleccionado
+    productoSelect.addEventListener('change', function() {
+        const productoId = this.value;
+        const stockInfo = document.getElementById('stock-info');
+        if (productoId && stockProductos[productoId]) {
+            const producto = stockProductos[productoId];
+            stockInfo.textContent = `Stock actual: ${producto.stock} ${producto.unidad}`;
+        } else {
+            stockInfo.textContent = '';
+        }
+    });
+</script>
+{% endblock %}
+{% endblock %}

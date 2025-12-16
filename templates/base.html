@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Biofresco - Verduras Frescas{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --verde-fresco: #2ecc71;
+            --verde-oscuro: #27ae60;
+            --verde-profundo: #1e8449;
+            --amarillo-sol: #f1c40f;
+            --naranja-mango: #e67e22;
+            --naranja-intenso: #d35400;
+            --rojo-fresa: #e74c3c;
+            --rosa-sandia: #ff6b6b;
+            --azul-cielo: #74b9ff;
+            --crema: #ffeaa7;
+            --blanco-puro: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(180deg, #fff9e6 0%, #e8f5e9 50%, #c8e6c9 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Fondo animado con frutas */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                url('https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            opacity: 0.08;
+            z-index: -1;
+        }
+
+        /* Navbar Premium */
+        .navbar-biofresco {
+            background: linear-gradient(135deg, var(--verde-fresco) 0%, var(--verde-oscuro) 50%, var(--verde-profundo) 100%);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar-biofresco::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 10px;
+            background: linear-gradient(90deg,
+                var(--rojo-fresa) 0%,
+                var(--naranja-mango) 25%,
+                var(--amarillo-sol) 50%,
+                var(--verde-fresco) 75%,
+                var(--azul-cielo) 100%);
+        }
+
+        .navbar-biofresco .navbar-brand {
+            color: white !important;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 2rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .navbar-biofresco .navbar-brand i {
+            font-size: 2.2rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .navbar-biofresco .nav-link {
+            color: rgba(255,255,255,0.95) !important;
+            font-weight: 500;
+            padding: 10px 20px !important;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            margin: 0 5px;
+        }
+
+        .navbar-biofresco .nav-link:hover {
+            color: white !important;
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .navbar-biofresco .badge {
+            background: linear-gradient(45deg, var(--naranja-mango), var(--amarillo-sol)) !important;
+            color: white !important;
+            font-weight: 700;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Cards de Producto Premium */
+        .card-producto {
+            background: white;
+            border: none;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            height: 100%;
+            position: relative;
+        }
+
+        .card-producto::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--verde-fresco), var(--amarillo-sol), var(--naranja-mango));
+        }
+
+        .card-producto:hover {
+            transform: translateY(-15px) scale(1.02);
+            box-shadow: 0 20px 50px rgba(46, 204, 113, 0.3);
+        }
+
+        .card-producto .card-img-top {
+            height: 220px;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .card-producto:hover .card-img-top {
+            transform: scale(1.1);
+        }
+
+        .card-producto .card-img-wrapper {
+            overflow: hidden;
+            position: relative;
+        }
+
+        .card-producto .card-img-wrapper::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background: linear-gradient(transparent, rgba(255,255,255,0.9));
+        }
+
+        .card-producto .card-body {
+            padding: 20px;
+        }
+
+        .card-producto .card-title {
+            font-weight: 700;
+            color: var(--verde-profundo);
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        .card-producto .precio {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(45deg, var(--verde-fresco), var(--verde-oscuro));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Badge Temporada Verano */
+        .badge-temporada {
+            background: linear-gradient(135deg, var(--naranja-mango) 0%, var(--amarillo-sol) 100%);
+            color: white;
+            font-weight: 700;
+            padding: 8px 15px;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 4px 15px rgba(230, 126, 34, 0.4);
+            animation: glow 2s infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 4px 15px rgba(230, 126, 34, 0.4); }
+            50% { box-shadow: 0 4px 25px rgba(230, 126, 34, 0.7); }
+        }
+
+        .badge-flash {
+            background: linear-gradient(135deg, var(--rojo-fresa) 0%, var(--rosa-sandia) 100%);
+            color: white;
+            font-weight: 700;
+            padding: 8px 15px;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            animation: flash-pulse 1s infinite;
+        }
+
+        @keyframes flash-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Boton Agregar Premium */
+        .btn-agregar {
+            background: linear-gradient(135deg, var(--verde-fresco) 0%, var(--verde-oscuro) 100%);
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 12px 25px;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(46, 204, 113, 0.4);
+        }
+
+        .btn-agregar:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 30px rgba(46, 204, 113, 0.5);
+            color: white;
+        }
+
+        .btn-agregar:active {
+            transform: scale(0.95);
+        }
+
+        /* Banner Verano Hero */
+        .banner-verano {
+            background: linear-gradient(135deg,
+                var(--naranja-mango) 0%,
+                var(--naranja-intenso) 30%,
+                var(--rojo-fresa) 70%,
+                var(--rosa-sandia) 100%);
+            color: white;
+            padding: 60px 40px;
+            border-radius: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 15px 40px rgba(230, 126, 34, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .banner-verano::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 400px;
+            height: 400px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
+
+        .banner-verano::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -10%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 50%;
+        }
+
+        .banner-verano h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.2);
+            position: relative;
+            z-index: 1;
+        }
+
+        .banner-verano p {
+            font-size: 1.3rem;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+        }
+
+        .banner-verano .sol-icon {
+            font-size: 4rem;
+            animation: rotate 10s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Seccion Titulos */
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            color: var(--verde-profundo);
+            margin-bottom: 30px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 60%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--verde-fresco), var(--amarillo-sol));
+            border-radius: 2px;
+        }
+
+        /* Feature Cards */
+        .feature-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            border: none;
+            height: 100%;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(46, 204, 113, 0.2);
+        }
+
+        .feature-card .icon-wrapper {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--verde-fresco), var(--verde-oscuro));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            box-shadow: 0 10px 30px rgba(46, 204, 113, 0.3);
+        }
+
+        .feature-card .icon-wrapper i {
+            font-size: 2rem;
+            color: white;
+        }
+
+        .feature-card h5 {
+            font-weight: 700;
+            color: var(--verde-profundo);
+            margin-bottom: 10px;
+        }
+
+        /* Footer Premium */
+        footer {
+            background: linear-gradient(135deg, var(--verde-profundo) 0%, var(--verde-oscuro) 100%);
+            color: white;
+            padding: 50px 0 30px;
+            margin-top: 80px;
+            position: relative;
+        }
+
+        footer::before {
+            content: '';
+            position: absolute;
+            top: -30px;
+            left: 0;
+            width: 100%;
+            height: 30px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120'%3E%3Cpath fill='%231e8449' d='M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z' opacity='.25'%3E%3C/path%3E%3Cpath fill='%231e8449' d='M0,0V15.81C13,36.92,27.64,56.86,47.69,72.05,99.41,111.27,165,111,224.58,91.58c31.15-10.15,60.09-26.07,89.67-39.8,40.92-19,84.73-46,130.83-49.67,36.26-2.85,70.9,9.42,98.6,31.56,31.77,25.39,62.32,62,103.63,73,40.44,10.79,81.35-6.69,119.13-24.28s75.16-39,116.92-43.05c59.73-5.85,113.28,22.88,168.9,38.84,30.2,8.66,59,6.17,87.09-7.5,22.43-10.89,48-26.93,60.65-49.24V0Z' opacity='.5'%3E%3C/path%3E%3Cpath fill='%231e8449' d='M0,0V5.63C149.93,59,314.09,71.32,475.83,42.57c43-7.64,84.23-20.12,127.61-26.46,59-8.63,112.48,12.24,165.56,35.4C827.93,77.22,886,95.24,951.2,90c86.53-7,172.46-45.71,248.8-84.81V0Z'%3E%3C/path%3E%3C/svg%3E");
+            background-size: cover;
+        }
+
+        footer .footer-brand {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+
+        footer a {
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        footer a:hover {
+            color: var(--amarillo-sol);
+        }
+
+        /* Alertas personalizadas */
+        .alert {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: var(--verde-profundo);
+        }
+
+        /* Carrito flotante */
+        .cart-floating {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--verde-fresco), var(--verde-oscuro));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(46, 204, 113, 0.5);
+            z-index: 999;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: white;
+        }
+
+        .cart-floating:hover {
+            transform: scale(1.1);
+            color: white;
+        }
+
+        .cart-floating i {
+            font-size: 1.5rem;
+        }
+
+        .cart-floating .cart-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--rojo-fresa);
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        /* Input groups */
+        .input-group .form-control {
+            border-radius: 25px 0 0 25px;
+            border: 2px solid #e0e0e0;
+            padding: 12px 20px;
+        }
+
+        .input-group .form-control:focus {
+            border-color: var(--verde-fresco);
+            box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.2);
+        }
+
+        .input-group .btn {
+            border-radius: 0 25px 25px 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .banner-verano h1 {
+                font-size: 2rem;
+            }
+
+            .banner-verano {
+                padding: 40px 20px;
+            }
+
+            .section-title {
+                font-size: 1.8rem;
+            }
+
+            .navbar-biofresco .navbar-brand {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Scrollbar personalizado */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(var(--verde-fresco), var(--verde-oscuro));
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--verde-profundo);
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-biofresco">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'tienda' %}">
+                <i class="bi bi-basket2-fill"></i> Biofresco
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'tienda' %}">
+                            <i class="bi bi-shop"></i> Tienda
+                        </a>
+                    </li>
+                    {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'ver_carrito' %}">
+                                <i class="bi bi-cart-fill"></i> Carrito
+                                {% if items_carrito %}
+                                <span class="badge">{{ items_carrito }}</span>
+                                {% endif %}
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'mis_pedidos' %}">
+                                <i class="bi bi-box-seam"></i> Mis Pedidos
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'cliente_logout' %}">
+                                <i class="bi bi-box-arrow-right"></i> Salir
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'cliente_login' %}">
+                                <i class="bi bi-box-arrow-in-right"></i> Ingresar
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'cliente_registro' %}">
+                                <i class="bi bi-person-plus"></i> Registrarse
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container my-5">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Carrito Flotante -->
+    {% if user.is_authenticated and items_carrito %}
+    <a href="{% url 'ver_carrito' %}" class="cart-floating">
+        <i class="bi bi-cart-fill"></i>
+        <span class="cart-count">{{ items_carrito }}</span>
+    </a>
+    {% endif %}
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="footer-brand">
+                        <i class="bi bi-basket2-fill"></i> Biofresco
+                    </div>
+                    <p class="text-white-50">
+                        Llevamos la frescura del campo directamente a tu mesa.
+                        Productos de temporada seleccionados con amor.
+                    </p>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5 class="mb-3"><i class="bi bi-geo-alt"></i> Ubicacion</h5>
+                    <p class="text-white-50">
+                        La Calera, Region de Valparaiso<br>
+                        Chile
+                    </p>
+                    <p class="text-white-50">
+                        <i class="bi bi-telephone"></i> +56 9 1234 5678<br>
+                        <i class="bi bi-envelope"></i> contacto@biofresco.cl
+                    </p>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5 class="mb-3"><i class="bi bi-clock"></i> Horarios</h5>
+                    <p class="text-white-50">
+                        Lunes a Viernes: 8:00 - 18:00<br>
+                        Sabados: 8:00 - 14:00<br>
+                        Domingos: Cerrado
+                    </p>
+                    <div class="mt-3">
+                        <a href="#" class="me-3"><i class="bi bi-facebook" style="font-size: 1.5rem;"></i></a>
+                        <a href="#" class="me-3"><i class="bi bi-instagram" style="font-size: 1.5rem;"></i></a>
+                        <a href="#"><i class="bi bi-whatsapp" style="font-size: 1.5rem;"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="my-4" style="border-color: rgba(255,255,255,0.2);">
+            <div class="text-center">
+                <p class="mb-0 text-white-50">
+                    &copy; 2024 Biofresco - Todos los derechos reservados
+                </p>
+                <p class="small text-white-50 mt-2">
+                    <i class="bi bi-heart-fill text-danger"></i> Hecho con amor en La Calera, Chile
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

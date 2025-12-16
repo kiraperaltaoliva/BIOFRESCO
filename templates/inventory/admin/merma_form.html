@@ -1,0 +1,187 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}{% if editar %}Editar{% else %}Registrar{% endif %} Merma - Biofresco Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <h1><i class="bi bi-trash"></i> {% if editar %}Editar{% else %}Registrar{% endif %} Merma</h1>
+        <a href="{% url 'admin_merma_lista' %}" class="btn btn-outline-secondary btn-lg">
+            <i class="bi bi-arrow-left"></i> Cancelar
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card card-admin">
+            <div class="card-body">
+                <form method="post" id="mermaForm">
+                    {% csrf_token %}
+
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        <strong>Atención:</strong> El registro de merma reducirá automáticamente el stock del producto seleccionado.
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.producto.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-box-seam"></i> Producto *
+                            </label>
+                            {{ form.producto }}
+                            {% if form.producto.errors %}
+                                <div class="text-danger small mt-1">{{ form.producto.errors }}</div>
+                            {% endif %}
+                            <small class="text-muted" id="stock-info"></small>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.cantidad.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-hash"></i> Cantidad *
+                            </label>
+                            {{ form.cantidad }}
+                            {% if form.cantidad.errors %}
+                                <div class="text-danger small mt-1">{{ form.cantidad.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-12 mb-3">
+                            <label for="{{ form.motivo.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-exclamation-circle"></i> Motivo *
+                            </label>
+                            {{ form.motivo }}
+                            {% if form.motivo.errors %}
+                                <div class="text-danger small mt-1">{{ form.motivo.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-12 mb-3">
+                            <label for="{{ form.descripcion.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-card-text"></i> Descripción
+                            </label>
+                            {{ form.descripcion }}
+                            {% if form.descripcion.errors %}
+                                <div class="text-danger small mt-1">{{ form.descripcion.errors }}</div>
+                            {% endif %}
+                            <small class="text-muted">Detalles adicionales sobre la merma</small>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Resumen de la merma -->
+                    <div class="card bg-light mb-4" id="resumen-merma" style="display: none;">
+                        <div class="card-body">
+                            <h5 class="mb-3"><i class="bi bi-calculator"></i> Resumen de la Merma</h5>
+                            <div class="row">
+                                <div class="col-md-4 text-center">
+                                    <p class="text-muted mb-1">Stock Actual</p>
+                                    <h4 id="stock-actual">-</h4>
+                                </div>
+                                <div class="col-md-4 text-center">
+                                    <p class="text-muted mb-1">Cantidad Merma</p>
+                                    <h4 class="text-danger" id="cantidad-merma">-</h4>
+                                </div>
+                                <div class="col-md-4 text-center">
+                                    <p class="text-muted mb-1">Stock Resultante</p>
+                                    <h4 id="stock-final">-</h4>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="text-center">
+                                <p class="text-muted mb-1">Valor Perdido Estimado</p>
+                                <h3 class="text-danger mb-0" id="valor-perdido">$0</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger btn-lg flex-fill">
+                            <i class="bi bi-check-circle"></i> Registrar Merma
+                        </button>
+                        <a href="{% url 'admin_merma_lista' %}" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-control, .form-select {
+        border-radius: 8px;
+        border: 2px solid #e0e0e0;
+        padding: 0.75rem;
+        transition: all 0.3s;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: var(--bio-green);
+        box-shadow: 0 0 0 0.2rem rgba(45, 80, 22, 0.15);
+    }
+    textarea.form-control {
+        min-height: 120px;
+    }
+</style>
+
+{% block extra_js %}
+<script>
+    // Calcular valor perdido
+    const productoSelect = document.querySelector('select[name="producto"]');
+    const cantidadInput = document.querySelector('input[name="cantidad"]');
+    const resumenDiv = document.getElementById('resumen-merma');
+
+    let stockProductos = {};
+
+    // Cargar stocks y precios de productos
+    {% for producto in productos %}
+    stockProductos[{{ producto.id }}] = {
+        stock: {{ producto.stock_actual }},
+        precio: {{ producto.precio }},
+        unidad: '{{ producto.get_unidad_display }}'
+    };
+    {% endfor %}
+
+    function actualizarResumen() {
+        const productoId = productoSelect.value;
+        const cantidad = parseFloat(cantidadInput.value) || 0;
+
+        if (productoId && cantidad > 0) {
+            const producto = stockProductos[productoId];
+            if (producto) {
+                const stockActual = producto.stock;
+                const stockFinal = stockActual - cantidad;
+                const valorPerdido = cantidad * producto.precio;
+
+                document.getElementById('stock-actual').textContent = stockActual + ' ' + producto.unidad;
+                document.getElementById('cantidad-merma').textContent = cantidad + ' ' + producto.unidad;
+                document.getElementById('stock-final').textContent = stockFinal + ' ' + producto.unidad;
+                document.getElementById('stock-final').className = stockFinal < 0 ? 'text-danger' : 'text-warning';
+                document.getElementById('valor-perdido').textContent = '$' + valorPerdido.toLocaleString('es-CL');
+
+                resumenDiv.style.display = 'block';
+            }
+        } else {
+            resumenDiv.style.display = 'none';
+        }
+    }
+
+    productoSelect.addEventListener('change', actualizarResumen);
+    cantidadInput.addEventListener('input', actualizarResumen);
+
+    // Mostrar stock del producto seleccionado
+    productoSelect.addEventListener('change', function() {
+        const productoId = this.value;
+        const stockInfo = document.getElementById('stock-info');
+        if (productoId && stockProductos[productoId]) {
+            const producto = stockProductos[productoId];
+            stockInfo.textContent = `Stock actual: ${producto.stock} ${producto.unidad}`;
+        } else {
+            stockInfo.textContent = '';
+        }
+    });
+</script>
+{% endblock %}
+{% endblock %}

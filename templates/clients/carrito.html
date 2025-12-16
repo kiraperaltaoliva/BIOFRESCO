@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Mi Carrito - Biofresco{% endblock %}
+
+{% block content %}
+<h2 class="text-success mb-4">
+    <i class="bi bi-cart-fill"></i> Mi Carrito de Compras
+</h2>
+
+{% if items %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Precio</th>
+                            <th>Cantidad</th>
+                            <th>Subtotal</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>
+                                <strong>{{ item.producto.nombre }}</strong><br>
+                                <small class="text-muted">{{ item.producto.get_unidad_display }}</small>
+                            </td>
+                            <td>${{ item.producto.precio|floatformat:0 }}</td>
+                            <td>
+                                <form method="post" action="{% url 'actualizar_carrito' item.id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <div class="input-group input-group-sm" style="width: 120px;">
+                                        <input type="number" name="cantidad" class="form-control" value="{{ item.cantidad }}" min="0.1" step="0.1" max="{{ item.producto.stock_actual }}">
+                                        <button type="submit" class="btn btn-outline-success btn-sm">
+                                            <i class="bi bi-arrow-repeat"></i>
+                                        </button>
+                                    </div>
+                                </form>
+                            </td>
+                            <td class="fw-bold text-success">${{ item.subtotal|floatformat:0 }}</td>
+                            <td>
+                                <a href="{% url 'eliminar_del_carrito' item.id %}" class="btn btn-sm btn-danger">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-receipt"></i> Resumen del Pedido</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-3">
+                    <span>Total de productos:</span>
+                    <strong>{{ items.count }}</strong>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="h5">Total:</span>
+                    <strong class="h4 text-success">${{ total|floatformat:0 }}</strong>
+                </div>
+                <form method="post" action="{% url 'finalizar_compra' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success w-100 btn-lg">
+                        <i class="bi bi-check-circle"></i> Finalizar Compra
+                    </button>
+                </form>
+                <a href="{% url 'tienda' %}" class="btn btn-outline-secondary w-100 mt-2">
+                    <i class="bi bi-arrow-left"></i> Seguir Comprando
+                </a>
+            </div>
+        </div>
+
+        <div class="alert alert-info mt-3">
+            <i class="bi bi-info-circle"></i> <strong>Nota:</strong> Al finalizar la compra, el stock se descontará automáticamente.
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-warning">
+    <i class="bi bi-exclamation-triangle"></i> Tu carrito está vacío.
+    <a href="{% url 'tienda' %}" class="alert-link">Ver productos disponibles</a>
+</div>
+{% endif %}
+{% endblock %}

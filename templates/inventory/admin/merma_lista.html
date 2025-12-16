@@ -1,0 +1,196 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}Mermas - Biofresco Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <h1><i class="bi bi-trash"></i> Registro de Mermas</h1>
+        <a href="{% url 'admin_merma_crear' %}" class="btn btn-bio btn-lg">
+            <i class="bi bi-plus-circle"></i> Registrar Merma
+        </a>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card card-admin mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label"><i class="bi bi-box-seam"></i> Producto</label>
+                <select name="producto" class="form-select">
+                    <option value="">Todos</option>
+                    {% for producto in productos %}
+                    <option value="{{ producto.id }}">{{ producto.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label"><i class="bi bi-exclamation-circle"></i> Motivo</label>
+                <select name="motivo" class="form-select">
+                    <option value="">Todos</option>
+                    <option value="VENCIDO">Vencido</option>
+                    <option value="DANADO">Dañado</option>
+                    <option value="PERDIDA">Pérdida</option>
+                    <option value="OTRO">Otro</option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label"><i class="bi bi-calendar"></i> Desde</label>
+                <input type="date" name="fecha_desde" class="form-control" value="{{ request.GET.fecha_desde }}">
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label"><i class="bi bi-calendar"></i> Hasta</label>
+                <input type="date" name="fecha_hasta" class="form-control" value="{{ request.GET.fecha_hasta }}">
+            </div>
+
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-bio w-100">
+                    <i class="bi bi-funnel"></i> Filtrar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Estadísticas -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card card-admin border-danger">
+            <div class="card-body text-center">
+                <i class="bi bi-trash text-danger" style="font-size: 2.5rem;"></i>
+                <h3 class="text-danger mt-2">{{ total_mermas }}</h3>
+                <p class="text-muted mb-0">Total Mermas</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-admin border-warning">
+            <div class="card-body text-center">
+                <i class="bi bi-calendar-x text-warning" style="font-size: 2.5rem;"></i>
+                <h3 class="text-warning mt-2">{{ mermas_vencido }}</h3>
+                <p class="text-muted mb-0">Por Vencimiento</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-admin border-info">
+            <div class="card-body text-center">
+                <i class="bi bi-exclamation-triangle text-info" style="font-size: 2.5rem;"></i>
+                <h3 class="text-info mt-2">{{ mermas_danado }}</h3>
+                <p class="text-muted mb-0">Productos Dañados</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-admin border-secondary">
+            <div class="card-body text-center">
+                <i class="bi bi-currency-dollar text-secondary" style="font-size: 2.5rem;"></i>
+                <h3 class="text-secondary mt-2">${{ valor_total_mermas|floatformat:0 }}</h3>
+                <p class="text-muted mb-0">Valor Total Perdido</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lista de Mermas -->
+<div class="card card-admin">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-admin align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Producto</th>
+                        <th>Cantidad</th>
+                        <th>Motivo</th>
+                        <th>Costo Pérdida</th>
+                        <th>Usuario</th>
+                        <th>Descripción</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for merma in page_obj %}
+                    <tr>
+                        <td>
+                            <small>{{ merma.fecha|date:"d/m/Y" }}</small><br>
+                            <small class="text-muted">{{ merma.fecha|date:"H:i" }}</small>
+                        </td>
+                        <td>
+                            <a href="{% url 'admin_producto_detalle' merma.producto.pk %}" class="text-decoration-none">
+                                <strong>{{ merma.producto.nombre }}</strong>
+                            </a>
+                        </td>
+                        <td>
+                            <strong class="text-danger">{{ merma.cantidad }} {{ merma.producto.get_unidad_display }}</strong>
+                        </td>
+                        <td>
+                            <span class="badge bg-warning text-dark">{{ merma.get_motivo_display }}</span>
+                        </td>
+                        <td>
+                            <strong class="text-danger">${{ merma.costo_perdida|floatformat:0 }}</strong>
+                        </td>
+                        <td>
+                            <i class="bi bi-person-circle"></i> {{ merma.usuario.username|default:"-" }}
+                        </td>
+                        <td>
+                            <small>{{ merma.descripcion|default:"-"|truncatewords:10 }}</small>
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a href="{% url 'admin_merma_editar' merma.pk %}" class="btn btn-outline-primary" title="Editar">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{% url 'admin_merma_eliminar' merma.pk %}" class="btn btn-outline-danger" title="Eliminar">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-5">
+                            <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+                            <p class="text-muted mt-2">No se encontraron mermas registradas</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Paginación -->
+        {% if page_obj.has_other_pages %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1">Primera</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+                </li>
+                {% endif %}
+
+                <li class="page-item active">
+                    <span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+                </li>
+
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Siguiente</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Última</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

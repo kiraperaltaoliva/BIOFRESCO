@@ -1,0 +1,225 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}Verificar Entrada - {{ movimiento.producto.nombre }} - Biofresco Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1><i class="bi bi-clipboard-check"></i> Verificar Entrada</h1>
+            <p class="text-muted mb-0">{{ movimiento.producto.nombre }}</p>
+        </div>
+        <a href="{% url 'admin_verificacion_pendientes' %}" class="btn btn-outline-secondary btn-lg">
+            <i class="bi bi-arrow-left"></i> Volver
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <!-- Informacion del Movimiento -->
+        <div class="card card-admin mb-4">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="bi bi-box-arrow-in-down"></i> Datos de la Entrada</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p class="mb-2"><strong>Producto:</strong> {{ movimiento.producto.nombre }}</p>
+                        <p class="mb-2"><strong>Unidad:</strong> {{ movimiento.producto.get_unidad_display }}</p>
+                        <p class="mb-2"><strong>Fecha Ingreso:</strong> {{ movimiento.fecha|date:"d/m/Y H:i" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-2"><strong>Ingresado por:</strong> {{ movimiento.usuario.username|default:"-" }}</p>
+                        <p class="mb-2"><strong>Observaciones:</strong> {{ movimiento.observaciones|default:"-" }}</p>
+                    </div>
+                </div>
+                <hr>
+                <div class="text-center">
+                    <h5 class="text-muted">Cantidad Ingresada en Sistema</h5>
+                    <h1 class="display-3 text-warning">{{ movimiento.cantidad }}</h1>
+                    <p class="text-muted">{{ movimiento.producto.get_unidad_display }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulario de Verificacion -->
+        <div class="card card-admin">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-check2-square"></i> Verificacion Fisica</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <!-- Cantidad Real -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">
+                            <i class="bi bi-calculator"></i> Cantidad Real Verificada *
+                        </label>
+                        <div class="input-group input-group-lg">
+                            <input type="number" name="cantidad_real" class="form-control"
+                                   value="{{ movimiento.cantidad }}" step="0.01" min="0" required
+                                   id="cantidadReal" onchange="calcularDiferencia()">
+                            <span class="input-group-text">{{ movimiento.producto.get_unidad_display }}</span>
+                        </div>
+                        <small class="text-muted">Ingrese la cantidad que realmente recibio/verifico fisicamente</small>
+
+                        <!-- Indicador de diferencia -->
+                        <div id="alertaDiferencia" class="alert alert-info mt-2" style="display: none;">
+                            <i class="bi bi-info-circle"></i>
+                            <span id="textoDiferencia"></span>
+                        </div>
+                    </div>
+
+                    <!-- Notas de Verificacion -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">
+                            <i class="bi bi-card-text"></i> Notas de Verificacion (opcional)
+                        </label>
+                        <textarea name="notas" class="form-control" rows="2"
+                            placeholder="Observaciones sobre la verificacion..."></textarea>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Seccion de Merma OPCIONAL -->
+                    <div class="mb-4">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="registrar_merma"
+                                   id="registrarMerma" onchange="toggleMermaSection()">
+                            <label class="form-check-label fw-bold" for="registrarMerma">
+                                <i class="bi bi-trash text-danger"></i> Registrar Merma (opcional)
+                            </label>
+                        </div>
+                        <small class="text-muted">
+                            Active si encontro producto danado, vencido o inutilizable en la entrada
+                        </small>
+                    </div>
+
+                    <div id="seccionMerma" style="display: none;">
+                        <div class="card border-danger mb-4">
+                            <div class="card-body bg-light">
+                                <h6 class="text-danger mb-3"><i class="bi bi-exclamation-triangle"></i> Datos de Merma</h6>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Cantidad de Merma</label>
+                                        <div class="input-group">
+                                            <input type="number" name="cantidad_merma" class="form-control"
+                                                   step="0.01" min="0" placeholder="0.00">
+                                            <span class="input-group-text">{{ movimiento.producto.get_unidad_display }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Motivo de Merma</label>
+                                        <select name="motivo_merma" class="form-select">
+                                            {% for codigo, nombre in motivos_merma %}
+                                            <option value="{{ codigo }}">{{ nombre }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="alert alert-warning small mb-0">
+                                    <i class="bi bi-info-circle"></i>
+                                    La merma se descontara del stock despues de verificar.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botones de Accion -->
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <button type="submit" name="accion" value="verificar" class="btn btn-success btn-lg w-100">
+                                <i class="bi bi-check-circle"></i> Verificar y Aprobar
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <button type="submit" name="accion" value="rechazar" class="btn btn-danger btn-lg w-100"
+                                    onclick="return confirm('¿Rechazar esta entrada? El stock sera revertido.')">
+                                <i class="bi bi-x-circle"></i> Rechazar Entrada
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 text-center">
+                        <a href="{% url 'admin_verificacion_pendientes' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Info del Stock Actual -->
+        <div class="card card-admin mt-4">
+            <div class="card-header bg-light">
+                <h6 class="mb-0"><i class="bi bi-info-circle"></i> Stock Actual del Producto</h6>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-4">
+                        <h5 class="text-muted">Stock Actual</h5>
+                        <h3 class="{% if movimiento.producto.stock_bajo %}text-danger{% else %}text-success{% endif %}">
+                            {{ movimiento.producto.stock_actual }}
+                        </h3>
+                    </div>
+                    <div class="col-md-4">
+                        <h5 class="text-muted">Stock Minimo</h5>
+                        <h3>{{ movimiento.producto.stock_minimo }}</h3>
+                    </div>
+                    <div class="col-md-4">
+                        <h5 class="text-muted">Precio</h5>
+                        <h3 class="text-success">${{ movimiento.producto.precio|floatformat:0 }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-control, .form-select {
+        border-radius: 8px;
+        border: 2px solid #e0e0e0;
+        padding: 0.75rem;
+        transition: all 0.3s;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: var(--bio-green);
+        box-shadow: 0 0 0 0.2rem rgba(45, 80, 22, 0.15);
+    }
+</style>
+
+<script>
+const cantidadOriginal = {{ movimiento.cantidad }};
+
+function toggleMermaSection() {
+    const checkbox = document.getElementById('registrarMerma');
+    const seccion = document.getElementById('seccionMerma');
+    seccion.style.display = checkbox.checked ? 'block' : 'none';
+}
+
+function calcularDiferencia() {
+    const cantidadReal = parseFloat(document.getElementById('cantidadReal').value) || 0;
+    const diferencia = cantidadReal - cantidadOriginal;
+    const alerta = document.getElementById('alertaDiferencia');
+    const texto = document.getElementById('textoDiferencia');
+
+    if (diferencia !== 0) {
+        alerta.style.display = 'block';
+        if (diferencia > 0) {
+            alerta.className = 'alert alert-success mt-2';
+            texto.innerHTML = `<strong>+${diferencia.toFixed(2)}</strong> mas de lo ingresado. El stock sera ajustado.`;
+        } else {
+            alerta.className = 'alert alert-warning mt-2';
+            texto.innerHTML = `<strong>${diferencia.toFixed(2)}</strong> menos de lo ingresado. El stock sera ajustado.`;
+        }
+    } else {
+        alerta.style.display = 'none';
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,456 @@
+{% extends 'staff/base_staff.html' %}
+
+{% block title %}Crear Nuevo Pedido - Paso 3 - Biofresco Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+    .wizard-progress {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 2rem;
+        position: relative;
+    }
+
+    .wizard-step {
+        flex: 1;
+        text-align: center;
+        position: relative;
+        padding: 1rem;
+    }
+
+    .wizard-step-circle {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background-color: #e0e0e0;
+        color: #999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 0.5rem;
+        font-size: 1.5rem;
+        font-weight: bold;
+        transition: all 0.3s;
+    }
+
+    .wizard-step.active .wizard-step-circle {
+        background: linear-gradient(135deg, var(--bio-green) 0%, var(--bio-light-green) 100%);
+        color: white;
+        box-shadow: 0 4px 8px rgba(45, 80, 22, 0.3);
+    }
+
+    .wizard-step.completed .wizard-step-circle {
+        background-color: var(--bio-light-green);
+        color: white;
+    }
+
+    .wizard-step-title {
+        font-size: 0.9rem;
+        color: #999;
+        font-weight: 600;
+    }
+
+    .wizard-step.active .wizard-step-title {
+        color: var(--bio-green);
+    }
+
+    .wizard-step.completed .wizard-step-title {
+        color: var(--bio-light-green);
+    }
+
+    .wizard-step::before {
+        content: '';
+        position: absolute;
+        top: 25px;
+        left: 0;
+        right: 50%;
+        height: 3px;
+        background-color: #e0e0e0;
+        z-index: -1;
+    }
+
+    .wizard-step:first-child::before {
+        display: none;
+    }
+
+    .wizard-step.completed::before {
+        background-color: var(--bio-light-green);
+    }
+
+    .resumen-card {
+        border-left: 5px solid var(--bio-green);
+    }
+
+    .cliente-resumen {
+        background: linear-gradient(135deg, #e8f5e9 0%, #f1f8f4 100%);
+        border-radius: 10px;
+        padding: 1.5rem;
+    }
+
+    .total-final {
+        background: linear-gradient(135deg, var(--bio-green) 0%, var(--bio-light-green) 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 15px;
+        text-align: center;
+        box-shadow: 0 6px 12px rgba(45, 80, 22, 0.2);
+    }
+
+    .total-final h2 {
+        font-size: 3rem;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .total-final p {
+        margin: 0;
+        opacity: 0.9;
+    }
+
+    .producto-confirmacion {
+        transition: all 0.3s;
+    }
+
+    .producto-confirmacion:hover {
+        background-color: #f8f9fa;
+    }
+
+    .btn-xl {
+        padding: 1rem 3rem;
+        font-size: 1.1rem;
+        border-radius: 12px;
+    }
+
+    .btn-crear-pedido {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        border: none;
+        color: white;
+        font-weight: 700;
+        box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3);
+    }
+
+    .btn-crear-pedido:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(40, 167, 69, 0.4);
+        color: white;
+    }
+
+    .checkbox-descontar {
+        transform: scale(1.3);
+        margin-right: 0.5rem;
+    }
+
+    .alert-stock {
+        border-left: 4px solid #ffc107;
+    }
+
+    .icon-xl {
+        font-size: 3rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-check-circle"></i> Crear Nuevo Pedido - Paso 3: Confirmar</h1>
+</div>
+
+<!-- Wizard Progress -->
+<div class="card card-admin mb-4">
+    <div class="card-body">
+        <div class="wizard-progress">
+            <div class="wizard-step completed">
+                <div class="wizard-step-circle">
+                    <i class="bi bi-check"></i>
+                </div>
+                <div class="wizard-step-title">Seleccionar Cliente</div>
+            </div>
+            <div class="wizard-step completed">
+                <div class="wizard-step-circle">
+                    <i class="bi bi-check"></i>
+                </div>
+                <div class="wizard-step-title">Agregar Productos</div>
+            </div>
+            <div class="wizard-step active">
+                <div class="wizard-step-circle">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <div class="wizard-step-title">Confirmar</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Resumen del Cliente -->
+<div class="card card-admin resumen-card mb-4">
+    <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="bi bi-person-check"></i> Cliente Seleccionado</h5>
+    </div>
+    <div class="card-body">
+        <div class="cliente-resumen">
+            <div class="row">
+                <div class="col-md-6">
+                    <h4 class="text-success mb-3">
+                        <i class="bi bi-building"></i> {{ cliente.nombre_empresa }}
+                    </h4>
+                    <p class="mb-2"><strong><i class="bi bi-person"></i> Contacto:</strong> {{ cliente.contacto_nombre }}</p>
+                    <p class="mb-2"><strong><i class="bi bi-telephone"></i> Teléfono:</strong> {{ cliente.telefono }}</p>
+                    <p class="mb-0"><strong><i class="bi bi-envelope"></i> Email:</strong> {{ cliente.email }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p class="mb-2"><strong><i class="bi bi-geo-alt"></i> Dirección:</strong></p>
+                    <p class="mb-3">{{ cliente.direccion }}</p>
+                    <a href="{% url 'admin_crear_pedido_paso1' %}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-pencil"></i> Cambiar Cliente
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <!-- Productos del Pedido -->
+        <div class="card card-admin resumen-card mb-4">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-cart-check"></i> Productos del Pedido</h5>
+                <a href="{% url 'admin_crear_pedido_paso2' %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-pencil"></i> Modificar
+                </a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th width="50">#</th>
+                                <th>Producto</th>
+                                <th width="130" class="text-center">Precio Unit.</th>
+                                <th width="100" class="text-center">Cantidad</th>
+                                <th width="150" class="text-end">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in carrito %}
+                            <tr class="producto-confirmacion">
+                                <td class="text-center">{{ forloop.counter }}</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-box-seam text-success me-2" style="font-size: 1.5rem;"></i>
+                                        <div>
+                                            <strong>{{ item.producto.nombre }}</strong><br>
+                                            <small class="text-muted">{{ item.producto.categoria.nombre }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <strong>${{ item.producto.precio|floatformat:0 }}</strong>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-primary" style="font-size: 1rem; padding: 0.5rem 1rem;">
+                                        {{ item.cantidad }}
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <strong class="text-success" style="font-size: 1.1rem;">
+                                        ${{ item.subtotal|floatformat:0 }}
+                                    </strong>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr>
+                                <td colspan="4" class="text-end">
+                                    <strong>Total de Productos:</strong>
+                                </td>
+                                <td class="text-end">
+                                    <span class="badge bg-info" style="font-size: 1rem;">
+                                        {{ carrito|length }} producto{{ carrito|length|pluralize }}
+                                    </span>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulario de Confirmación -->
+        <div class="card card-admin resumen-card mb-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-file-text"></i> Detalles Adicionales</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" id="formConfirmar">
+                    {% csrf_token %}
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">
+                            <i class="bi bi-chat-left-text"></i> Observaciones
+                        </label>
+                        <textarea name="observaciones" class="form-control" rows="4"
+                                  placeholder="Ingrese cualquier observación o nota especial para este pedido..."></textarea>
+                        <small class="form-text text-muted">Opcional: instrucciones de entrega, preferencias, etc.</small>
+                    </div>
+
+                    <div class="alert alert-stock mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input checkbox-descontar" type="checkbox"
+                                   name="descontar_stock" id="descontarStock" checked>
+                            <label class="form-check-label fw-bold" for="descontarStock">
+                                <i class="bi bi-box-arrow-down"></i> Confirmar y descontar stock inmediatamente
+                            </label>
+                        </div>
+                        <small class="d-block mt-2 text-muted">
+                            <i class="bi bi-info-circle"></i>
+                            Si activa esta opción, el stock de los productos se descontará al crear el pedido.
+                            Si no, el stock se descontará cuando cambie el estado del pedido a "Confirmado".
+                        </small>
+                    </div>
+
+                    <input type="hidden" name="confirmar" value="1">
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <!-- Total Final -->
+        <div class="card card-admin mb-4">
+            <div class="card-body p-0">
+                <div class="total-final">
+                    <i class="bi bi-cash-stack icon-xl mb-3"></i>
+                    <p>Total del Pedido</p>
+                    <h2>${{ total|floatformat:0 }}</h2>
+                    <small>{{ carrito|length }} producto{{ carrito|length|pluralize }}</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resumen Rápido -->
+        <div class="card card-admin resumen-card">
+            <div class="card-header bg-white">
+                <h6 class="mb-0"><i class="bi bi-list-check"></i> Resumen</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2">
+                        <i class="bi bi-building text-success"></i>
+                        <strong>Cliente:</strong><br>
+                        <small>{{ cliente.nombre_empresa }}</small>
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-box-seam text-success"></i>
+                        <strong>Productos:</strong><br>
+                        <small>{{ carrito|length }} artículo{{ carrito|length|pluralize }}</small>
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-calendar text-success"></i>
+                        <strong>Fecha:</strong><br>
+                        <small>{{ fecha_actual|date:"d/m/Y H:i" }}</small>
+                    </li>
+                    <li class="mb-0">
+                        <i class="bi bi-tag text-success"></i>
+                        <strong>Estado inicial:</strong><br>
+                        <small><span class="badge bg-warning text-dark">Pendiente</span></small>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Botones de Navegación -->
+<div class="card card-admin mt-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <a href="{% url 'admin_crear_pedido_paso2' %}" class="btn btn-outline-secondary btn-xl me-2">
+                    <i class="bi bi-arrow-left"></i> Volver
+                </a>
+                <a href="{% url 'admin_pedido_lista' %}" class="btn btn-outline-danger btn-xl">
+                    <i class="bi bi-x-circle"></i> Cancelar
+                </a>
+            </div>
+            <button type="button" class="btn btn-crear-pedido btn-xl" onclick="confirmarPedido()">
+                <i class="bi bi-check-circle-fill"></i> Crear Pedido
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Confirmación -->
+<div class="modal fade" id="modalConfirmacion" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">
+                    <i class="bi bi-check-circle"></i> Confirmar Creación de Pedido
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center py-4">
+                <i class="bi bi-question-circle text-success" style="font-size: 4rem;"></i>
+                <h4 class="mt-3 mb-3">¿Está seguro de crear este pedido?</h4>
+                <div class="alert alert-info text-start">
+                    <strong>Se creará un pedido con:</strong>
+                    <ul class="mb-0 mt-2">
+                        <li>Cliente: <strong>{{ cliente.nombre_empresa }}</strong></li>
+                        <li>Productos: <strong>{{ carrito|length }}</strong></li>
+                        <li>Total: <strong>${{ total|floatformat:0 }}</strong></li>
+                        <li id="stockInfo"></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x"></i> Cancelar
+                </button>
+                <button type="button" class="btn btn-success" onclick="enviarFormulario()">
+                    <i class="bi bi-check-circle"></i> Sí, Crear Pedido
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const modal = new bootstrap.Modal(document.getElementById('modalConfirmacion'));
+
+    function confirmarPedido() {
+        // Actualizar información de stock en el modal
+        const descontarStock = document.getElementById('descontarStock').checked;
+        const stockInfo = document.getElementById('stockInfo');
+
+        if (descontarStock) {
+            stockInfo.innerHTML = 'Stock: <strong class="text-warning">Se descontará inmediatamente</strong>';
+        } else {
+            stockInfo.innerHTML = 'Stock: <strong>Se descontará al confirmar el pedido</strong>';
+        }
+
+        modal.show();
+    }
+
+    function enviarFormulario() {
+        modal.hide();
+
+        // Mostrar indicador de carga
+        const btnCrear = document.querySelector('.btn-crear-pedido');
+        btnCrear.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creando pedido...';
+        btnCrear.disabled = true;
+
+        // Enviar formulario
+        document.getElementById('formConfirmar').submit();
+    }
+
+    // Prevenir doble submit
+    document.getElementById('formConfirmar').addEventListener('submit', function() {
+        const btnCrear = document.querySelector('.btn-crear-pedido');
+        btnCrear.disabled = true;
+    });
+</script>
+{% endblock %}
